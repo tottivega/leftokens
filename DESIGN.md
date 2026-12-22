@@ -68,6 +68,7 @@ Open question, not yet decided. After the critic has written its verdict, the ma
 
 - **The Second Look:** the critic had five findings, including 24 wrong numbers in a table. For $0.47 the maker fixed three, partly fixed one, and left one open and said so. We opened the page in a browser and the wrong number is gone. (The pass was cut short at $0.47 of $2 by a bug in the rig's budget flag, since fixed.)
 - **The Missing Tool:** thirteen findings. For $2.01 the maker fixed two wrong-page causes with new tests, corrected its own undercount (25 pages, where it had said 3), moved the padded demand rows aside, and listed four things it tried and could not fix. Its 29 tests pass when we run them.
+- **The Shelf:** the critic showed the report's main claim came from an experiment that did not do what it said. The maker agreed, fixed the test, withdrew the old results and redid it on 24 fresh cases; the claim then held, stated more narrowly. This is the strongest case so far for sending findings back: the person gets a corrected answer instead of a warning not to trust one.
 - **Cost of coming back late:** about $1.30 of that $2.01 went on re-reading the run's own history, because the pass started an hour after the run ended. Run straight after the critic, it would cost far less.
 - A first reading: the pass is cheap next to the run (3% and 13% here) and turns "solid, with a bug" into "solid". The risk is that nobody reviews the fixes, so the maker must list what it did not do, and it did.
 
