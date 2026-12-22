@@ -1,0 +1,17 @@
+name: Bug report
+description: Something in the rig did not work
+labels: ["bug"]
+body:
+  - type: textarea
+    id: ran
+    attributes: { label: What did you run? }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What did you expect, and what happened instead? }
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes: { label: System, description: "Operating system and `claude --version`", placeholder: "Ubuntu 24.04 on WSL2, Claude Code 2.1.352" }
+  - type: markdown
+    attributes: { value: "Please do not paste anything from `me/`, or run output that contains personal details." }

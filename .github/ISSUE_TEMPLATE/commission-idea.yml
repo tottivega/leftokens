@@ -1,0 +1,22 @@
+name: Commission idea
+description: Suggest something leftokens could spend leftover usage on
+labels: ["commission idea"]
+body:
+  - type: input
+    id: name
+    attributes: { label: Name, description: A short name for the commission, placeholder: The Missing Tool }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What would the model do?, description: Describe the work in a few sentences. }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: What would a person come back to?, description: The thing left at the end, and why they would be glad of it. }
+    validations: { required: true }
+  - type: textarea
+    id: check
+    attributes: { label: How could someone else check it?, description: A reviewer that did not make it has to be able to tell good work from bad. }
+  - type: dropdown
+    id: who
+    attributes: { label: Who is it for?, options: [The person, Everyone, The model] }

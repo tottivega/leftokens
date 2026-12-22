@@ -1,0 +1,56 @@
+# leftokens: design notes
+
+Leftover tokens: spend the subscription usage (or monthly API credit) you would otherwise lose on one ambitious commission.
+This file records what has been decided. Open questions are at the end.
+
+## Principles (agreed)
+
+1. **One menu, three audiences.** Commissions for you, for everyone, and for the model.
+2. **Set and forget.** You choose a commission and an allotment, plus one optional sentence. The Shelf and The Rival also take a folder. After that the model decides everything and never asks.
+3. **The allotment is a mandate, not a ceiling.** You allot tokens, dollars or a timeframe, and the model keeps iterating toward the commission's goal until it is used. When one piece is finished and checked, it takes the next most valuable step. $1,000 of bug work must not come back as one fix. There is no tip and no drift into free time; Free time is only ever chosen from the menu.
+4. **One big thing.** A run puts its whole allotment into one commission. It sketches a few directions cheaply first and commits to the best.
+5. **Planned against real spend.** The model writes a costed plan, sees its real spend as it goes, and re-plans: more ambition if under, less scope if over. Something complete exists at every point, because a run can be cut off.
+6. **Local until approved.** Nothing is posted, pushed or sent. The person reviews at the end and decides what to do with it.
+7. **An honest critic.** About 10% of every commission pays for a fresh model that tries to break the result. Its verdict reaches the person unedited, and may say "this didn't work". Free time is exempt.
+8. **Knowing the person.** On first use, leftokens asks permission to look through the person's files and connectors for information and inspiration. If they say no, it asks them a few questions instead. Either way the result is an "about me" file they can read and edit.
+9. **Free time is free.** The model may choose anything within safety limits, including doing very little. It has a notebook that carries over, and a private folder the person agrees to leave alone.
+10. **Both ways to pay.** Subscription usage (signed-in `claude -p`) or the monthly API credit (API key from the linked Console organization).
+
+## The menu (v0)
+
+For you: 1 The Gift · 2 The Shelf · 3 The Deep Dive · 4 The Rival
+For everyone: 5 The Bug Whisperer · 6 The Missing Tool · 7 The Proof · 8 The Restoration · 9 The Second Look
+For the model: 10 Free time
+11 Or tell me what to use them on instead.
+
+Piloted: Gift, Bug Whisperer, Free time (2026-12-15). Each of the rest needs a pilot before launch; any that disappoints is cut.
+
+## Findings from pilots
+
+- Open brief + a way to self-check + enough allotment gave the best work.
+- Runs must survive interruption: closing the app or the machine sleeping killed two of three.
+- A person must be able to see at a glance that a run is alive and where it is.
+- $15 at list prices is roughly an hour of work and a few percent of a Max week.
+
+## Open
+
+- Whether unattended, scheduled runs on a subscription are within Anthropic's terms (signed-in `claude -p` is documented; scheduling is not addressed).
+- How the critic's findings are used: shown only, or also handed back to the maker for a last pass.
+- Product shape, triggering, and reporting: not started.
+
+## Getting to know the person (added 2026-12-22)
+
+- **Two permissions, asked separately**: files on disk, and connectors (mail, calendar, documents). Either can be refused. If both are, leftokens asks about seven questions instead and writes the answers down as given.
+- **A separate, read-only model does the looking.** It has no shell, no web access and cannot write, so nothing it reads can make it send or change anything. Only its final summary is kept.
+- **It hands back five things**: `about-me.md` (the person edits it, and their edits win next time), candidate folders for The Shelf and The Rival with evidence of whose they are, questions for The Deep Dive, private gift notes the person is asked not to read, and a plain list of what it looked at, glanced at, and chose not to open. A log lists every file and search.
+- **Never opened**: keys, passwords, `.env` files, tool credentials. **Never used**: employer or client material, money, health, legal matters, addresses, other people's private lives. Chat connectors (Slack, WhatsApp) are not loaded.
+- **A program, not the model, builds the folder inventory** (git repositories, last commit, remote owner, authors): that is what tells an abandoned personal project from a shared or employer one.
+- **Only the needed connectors are loaded.** Loading every connector's tool list cost about 420,000 tokens (about $3.40 on Opus) before anything was read; denying the others by name brought it to about 66,000.
+- Pilot (2026-12-22, Opus 5.6): 55 look-ups, $1.46, about three minutes. Code: `pilots/rig/rummage.py`. Output: `me/`, which git ignores.
+- Known gaps: Gmail search returns short previews, not only subjects. Loading the person's settings to reach connectors also loads their global instructions file. Read-denial rules are not yet tested against a hostile file.
+
+## Keeping a run alive (added 2026-12-22)
+
+- Runs died three times. Twice the cause was unknown; the third was proven: one pilot's process grew to 6 GB, the machine ran out of memory, and every run died with it. Windows sleep settings were not involved.
+- A run must have a hard memory and CPU cap enforced by the system, not requested in the brief, and must run outside the app that launched it. Pilots now run as systemd user services with `MemoryMax`.
+- Every run must be resumable, and leftokens should resume by itself after a reboot.

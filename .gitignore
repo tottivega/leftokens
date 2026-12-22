@@ -1,0 +1,8 @@
+# Private: what leftokens learned about you, and everything the runs produced.
+me/
+pilots/runs/
+pilots/logs/
+pilots/old/
+__pycache__/
+*.pyc
+.env*
