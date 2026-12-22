@@ -29,6 +29,10 @@ elif [ -e "logs/$n" ]; then
   echo "$n has run before. Resume it (./leftokens resume $n) or use a new name, like $n@2." >&2
   exit 2
 fi
+if [ "$1" != fix ] && python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) < 2 else 1)" "${USD:-15}"; then
+  echo "\$${USD} is too little to make and review anything. Use at least --usd 2." >&2
+  exit 2
+fi
 mkdir -p logs runs
 systemctl --user reset-failed "$u" 2>/dev/null
 seed=()

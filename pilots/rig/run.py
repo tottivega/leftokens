@@ -14,7 +14,8 @@ sid = prev["sid"]; t0 -= prev["mins"]*60
 extra = allot
 if fix: allot = prev.get("allot", allot) + extra  # the gauge then shows the run's whole allotment
 P = {"claude-fable-5-2": (8, 40, .2, 10, 16), "claude-opus-5-5": (4, 20, .2, 5, 8), "claude-opus-5-6": (4, 20, .2, 5, 8)}[model]
-maker = allot*.9
+critic_share = max(allot*.1, min(.6, allot*.3))  # a tenth, but never so little that the critic cannot finish
+maker = allot - critic_share
 def price(u):
     c = u.get("cache_creation") or {}; w1 = c.get("ephemeral_1h_input_tokens", 0)
     w5 = u.get("cache_creation_input_tokens", 0) - w1
@@ -97,7 +98,7 @@ for i in range(30):
         if sum(1 for t in turns if t["end"] not in ("success",)) > 4: break
 phase = "critic"; spent_maker = done; save(done, out_done)
 cp = (R/"briefs"/"_critic.md").read_text().format(spent=spent_maker, allot=allot-done) + brief
-turn(cp, str(uuid.uuid4()), max(allot, done + allot*.08), True)
+turn(cp, str(uuid.uuid4()), max(allot, done + critic_share*.8), True)
 phase = "finished"; save(done, out_done)
 v = (ws/"CRITIC.md").read_text().splitlines()[0] if (ws/"CRITIC.md").exists() else "no CRITIC.md"
 (log/"summary.json").write_text(json.dumps({"name": name, "model": model, "allot": allot, "spent": round(done, 2), "maker": round(spent_maker, 2),

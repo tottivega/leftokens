@@ -12,7 +12,7 @@ Test code for trying commissions. It is deliberately small and will be replaced 
 | `rig/status.py` | The status view |
 | `rig/autoresume.sh` | Carries on interrupted runs, also after a reboot |
 | `rig/check.sh` | The checks every pull request must pass |
-| `rig/run.py` | The runner: the maker works until 90% of the allotment is used, then a fresh critic gets the rest |
+| `rig/run.py` | The runner: the maker works until about 90% of the allotment is used, then a fresh critic gets the rest (at least $0.60) |
 | `rig/bin/box` | The sandbox every shell command runs in. It hides your home folder and other drives |
 | `rig/hook.py` | Shows the model its real spend as it works |
 | `rig/supervise.sh` | Restarts runs that die, from where they stopped |
