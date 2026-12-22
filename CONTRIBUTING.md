@@ -22,7 +22,7 @@ Thank you for wanting to help. This project is early, so ideas count as much as 
 ## What must never be committed
 
 - Anything from `me/`, `pilots/runs/` or `pilots/logs/`. They are ignored by git on purpose: they hold personal details and run output.
-- Names, paths or details of a real person in a brief. Briefs use `<<tokens>>` that are filled from the private `me/` folder when a run starts.
+- Names, paths or details of a real person or their project in a brief. Briefs use `<<tokens>>` that are filled from the private `me/` folder when a run starts.
 - Keys, passwords or tokens.
 
 ## How decisions are recorded

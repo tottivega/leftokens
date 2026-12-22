@@ -1,0 +1,28 @@
+;; Runs the unmodified Metacat source on the shim in a NATIVE Chez, headless.
+;;   scheme --script tests/native-run.ss <root/> <out-prefix> <jobs.ss>
+;; A fast check of the shim's logic, independent of WebAssembly.
+(define nr:args (command-line-arguments))
+(define *drv-root* (car nr:args))
+(define *drv-out* (cadr nr:args))
+(define nr:jobs (caddr nr:args))
+(load (string-append *drv-root* "src/swl-shim.ss"))
+(load (string-append *drv-root* "src/metrics.ss"))
+(define *platform* 'linux)
+(define *tcl/tk-version* 8.6)
+(define *tcl/tk-version-8_3?* #t)
+(define nr:src (string-append *drv-root* "vendor/dl/Metacat/"))
+(define nr:files
+  (let ((p (open-input-file (string-append nr:src "metacat.ss"))))
+    (let loop ((acc '()))
+      (let ((x (read p)))
+	(cond ((eof-object? x) (reverse acc))
+	  ((and (pair? x) (eq? (car x) 'load)) (loop (cons (cadr x) acc)))
+	  (else (loop acc)))))))
+(for-each (lambda (f) (load (string-append nr:src f))) nr:files)
+(swl:start-threads)
+(thread-break swl:repl-thread #f (lambda () (load nr:jobs) (exit 0)))
+(let loop ()
+  (let ((ms (swl:pump 100.0)))
+    (when (> ms 0) (sleep (make-time 'time-duration (exact (round (* (min ms 900) 1000000))) 0)))
+    (if (< ms 0) (begin (printf "idle~n") (exit 1)))
+    (loop)))

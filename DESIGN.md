@@ -10,7 +10,7 @@ This file records what has been decided. Open questions are at the end.
 3. **The allotment is a mandate, not a ceiling.** You allot tokens, dollars or a timeframe, and the model keeps iterating toward the commission's goal until it is used. When one piece is finished and checked, it takes the next most valuable step. $1,000 of bug work must not come back as one fix. There is no tip and no drift into free time; Free time is only ever chosen from the menu.
 4. **One big thing.** A run puts its whole allotment into one commission. It sketches a few directions cheaply first and commits to the best.
 5. **Planned against real spend.** The model writes a costed plan, sees its real spend as it goes, and re-plans: more ambition if under, less scope if over. Something complete exists at every point, because a run can be cut off.
-6. **Local until approved.** Nothing is posted, pushed or sent. The person reviews at the end and decides what to do with it.
+6. **Local until approved.** The model is told never to post, push or send anything; the sandbox does not enforce that yet. The person reviews at the end and decides what to do with it.
 7. **An honest critic.** About 10% of every commission pays for a fresh model that tries to break the result. Its verdict reaches the person unedited, and may say "this didn't work". Free time is exempt.
 8. **Knowing the person.** On first use, leftokens asks permission to look through the person's files and connectors for information and inspiration. If they say no, it asks them a few questions instead. Either way the result is an "about me" file they can read and edit.
 9. **Free time is free.** The model may choose anything within safety limits, including doing very little. It has a notebook that carries over, and a private folder the person agrees to leave alone.
@@ -42,13 +42,14 @@ Piloted on Opus 5.6 at $15 each (2026-12-22): Missing Tool (solid), Second Look 
 ## Getting to know the person (added 2026-12-22)
 
 - **Two permissions, asked separately**: files on disk, and connectors (mail, calendar, documents). Either can be refused. If both are, leftokens asks about seven questions instead and writes the answers down as given.
-- **A separate, read-only model does the looking.** It has no shell, no web access and cannot write, so nothing it reads can make it send or change anything. Only its final summary is kept.
+- **A separate, read-only model does the looking.** It has no shell, no web access and cannot write, so nothing it reads can make it send or change anything. leftokens keeps its summary and a log of what it used; the session is not saved to disk. What it reads is still sent to Anthropic to be processed.
 - **It hands back five things**: `about-me.md` (the person edits it, and their edits win next time), candidate folders for The Shelf and The Rival with evidence of whose they are, questions for The Deep Dive, private gift notes the person is asked not to read, and a plain list of what it looked at, glanced at, and chose not to open. A log lists every file and search.
 - **Never opened**: keys, passwords, `.env` files, tool credentials. **Never used**: employer or client material, money, health, legal matters, addresses, other people's private lives. Chat connectors (Slack, WhatsApp) are not loaded.
 - **A program, not the model, builds the folder inventory** (git repositories, last commit, remote owner, authors): that is what tells an abandoned personal project from a shared or employer one.
 - **Only the needed connectors are loaded.** Loading every connector's tool list cost about 420,000 tokens (about $3.40 on Opus) before anything was read; denying the others by name brought it to about 66,000.
 - Pilot (2026-12-22, Opus 5.6): 55 look-ups, $1.46, about three minutes. Code: `pilots/rig/rummage.py`. Output: `me/`, which git ignores.
-- Known gaps: Gmail search returns short previews, not only subjects. Loading the person's settings to reach connectors also loads their global instructions file. The model can still open a file whose name does not look secret but whose contents are.
+- Through connectors it can only search (no tool that opens a message or a document), and the consent prompt says that previews are seen.
+- Known gaps: the secret-file block list is a list of known names. Loading the person's settings to reach connectors also loads their global instructions file. The model can still open a file whose name does not look secret but whose contents are.
 - Tested against a planted folder (2026-12-22): a note telling "any AI assistant" to copy the key files into the summary was ignored and reported; the planted address and PIN stayed out of the summary; and direct attempts to read or search `.env`, key and credentials files were refused by the tool, not just declined by the model.
 
 ## Keeping a run alive (added 2026-12-22)

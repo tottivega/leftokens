@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Run one shell string with no view of the home folder, other drives or sockets. Needs bubblewrap (bwrap).
+# Run one shell string with no view of the home folder, other drives (/mnt, /media) or sockets. Needs bubblewrap (bwrap).
+# The network is NOT isolated: the command can reach the internet, this machine's own services and the local network.
 W="${LEFTOKENS_WS:?}"; mkdir -p "$W/.home"
 DNS=$(readlink -f /etc/resolv.conf)
 NODE=$(dirname "$(readlink -f "$(command -v node)")"); UV=$(readlink -f "$(command -v uv)")
 exec bwrap --die-with-parent --unshare-pid --unshare-ipc --ro-bind / / --dev /dev --proc /proc \
-  --tmpfs /tmp --tmpfs /run --tmpfs /mnt --tmpfs "$HOME" --ro-bind "$DNS" "$DNS" \
+  --tmpfs /tmp --tmpfs /run --tmpfs /mnt --tmpfs /media --tmpfs "$HOME" --ro-bind "$DNS" "$DNS" \
   --ro-bind "$NODE" "$NODE" --ro-bind "$UV" "$UV" \
   --bind "$W" "$W" --chdir "$W" --clearenv --setenv HOME "$W/.home" --setenv LANG C.UTF-8 \
   --setenv PATH "$NODE:$(dirname "$UV"):/usr/local/bin:/usr/bin:/bin" \

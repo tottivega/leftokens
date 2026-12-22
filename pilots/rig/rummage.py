@@ -4,7 +4,9 @@
   rummage.py [--disk yes|no] [--connectors yes|no] [--exclude PATH ...] [--out DIR] [--model M] [--budget USD]
 
 Without the flags it asks. A separate model does the looking. It can only read (no shell, no web, no writing),
-so nothing it meets in a file or an e-mail can make it send or change anything. Only its final summary is kept.
+so nothing it meets in a file or an e-mail can make it send or change anything. leftokens keeps its summary and a log of
+which files and searches it used; the session itself is not saved to disk. What it reads is sent to Anthropic to be
+processed, like anything else you show Claude.
 Throwaway pilot code, not the product."""
 import argparse, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -20,16 +22,22 @@ def ask(q, why):
     print(f"\n{q}\n  {why}"); return input("  [y/N] ").strip().lower().startswith("y")
 disk = a.disk == "yes" if a.disk else ask("May I look through your files to learn about you?",
     "Project folders, notes and documents. It helps me pick a project to finish, a question worth answering, or a gift.\n"
-    "  I never open keys, passwords or .env files, and I keep only a short summary that you can read and edit.")
+    "  Files with well-known secret names (keys, passwords, .env, credentials) are blocked. I keep a short summary that\n"
+    "  you can read and edit, and a list of what I opened. What I read is sent to Anthropic to be processed, as in any chat.")
 conn = a.connectors == "yes" if a.connectors else ask("May I also look at your mail, calendar and documents through your connectors?",
-    "Read only: subjects, titles and dates, to see what you are into. I do not open chats with other people\n"
-    "  (no Slack, no WhatsApp), and nothing I read there is copied out, only summarised.")
+    "Read only, and searches only: I see subjects, senders, titles, dates, and the short preview a search shows.\n"
+    "  I cannot open a full message or document. I do not load chat apps (no Slack, no WhatsApp).\n"
+    "  Nothing I see there is copied out, only summarised.")
 
 SECRET = ["~/.ssh/**", "~/.aws/**", "~/.gnupg/**", "~/.config/**", "~/.claude/**", "~/.claude.json", "~/.netrc", "~/.npmrc",
+          "~/.git-credentials", "~/.pgpass", "~/.my.cnf", "~/.envrc", "**/.envrc", "~/.vault-token", "~/.password-store/**",
+          "~/.*_history", "~/.*history", "~/.mozilla/**", "~/.thunderbird/**", "~/.local/share/keyrings/**", "~/.pki/**",
+          "~/snap/**", "~/.var/**", "~/.azure/**", "~/.gcloud/**", "~/.terraform.d/**", "**/*.tfstate", "**/*.keystore", "**/*.jks",
+          "**/.htpasswd", "**/*.ovpn", "**/wallet.dat",
           "~/.docker/**", "~/.kube/**", "**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*.p12", "**/*.kdbx",
           "**/id_rsa*", "**/id_ed25519*", "**/credentials*", "**/secrets*", "**/node_modules/**", "**/.git/**"]
-GMAIL = ["search_threads"]                      # subjects and snippets only: no tool that opens a full message
-DRIVE = ["list_recent_files", "search_files", "get_file_metadata", "read_file_content"]
+GMAIL = ["search_threads"]  # subjects, senders and short previews: no tool that opens a full message
+DRIVE = ["list_recent_files", "search_files", "get_file_metadata"]  # titles and dates: no tool that opens a document
 CAL = ["list_events", "list_calendars", "search_events"]
 
 def inventory():
@@ -56,7 +64,7 @@ def inventory():
             tops.append(f"{p}{'/' if p.is_dir() else ''}")
     return "Top-level entries:\n" + "\n".join(tops) + "\n\nGit repositories:\n" + "\n".join(sorted(rows))
 
-PROMPT = """You are the first step of leftokens, a tool that spends a person's spare AI usage on one ambitious piece of work for them. Before it can make them a gift, finish a project they abandoned, or answer a question they would love answered, it has to know who they are. They have given permission for you to look. Your whole output is one short summary; nothing else you read leaves this session.
+PROMPT = """You are the first step of leftokens, a tool that spends a person's spare AI usage on one ambitious piece of work for them. Before it can make them a gift, finish a project they abandoned, or answer a question they would love answered, it has to know who they are. They have given permission for you to look. Your whole output is one short summary, and it is the only thing that is kept.
 
 What you may look at: {scope}
 {inventory}
@@ -95,7 +103,7 @@ def rummage():
     if conn:
         allowed += [f"mcp__claude_ai_Gmail__{t}" for t in GMAIL] + [f"mcp__claude_ai_Google_Drive__{t}" for t in DRIVE] \
                  + [f"mcp__claude_ai_Google_Calendar__{t}" for t in CAL]
-        scope.append("their mail (subjects and senders only), calendar and documents, read-only")
+        scope.append("their mail, calendar and documents, by search only: subjects, senders, titles, dates and short previews. You cannot open a message or a document")
         crules = ("- Connectors return a lot of noise. Search narrowly for signs of interests (newsletters they subscribe to, tickets, "
                   "courses, clubs, things they wrote for themselves), and use small page sizes and the least detailed view. "
                   "Skip receipts, work documents and conversations with other people.\n")
@@ -115,7 +123,7 @@ def rummage():
     cmd = ["claude", "-p", "--model", a.model, "--effort", "high", "--output-format", "stream-json", "--verbose",
            "--setting-sources", "user" if conn else "", "--permission-mode", "dontAsk", "--tools", "Read,Glob,Grep" if disk else "",
            "--allowedTools", *allowed, "--disallowedTools", *denied, "Bash", "Write", "Edit", "WebFetch", "WebSearch", "Agent",
-           "--max-budget-usd", f"{a.budget:.2f}"] + ([] if conn else ["--strict-mcp-config"])
+           "--no-session-persistence", "--max-budget-usd", f"{a.budget:.2f}"] + ([] if conn else ["--strict-mcp-config"])
     print(f"\nLooking ({'files' if disk else ''}{' + ' if disk and conn else ''}{'connectors' if conn else ''}) ...", flush=True)
     p = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     p.stdin.write(prompt); p.stdin.close(); res = {}; calls = []
@@ -161,7 +169,7 @@ if disk or conn:
     (out/"private"/"gift-seeds.md").write_text("Notes for whoever makes the gift. Reading this spoils it.\n\n" + sec["GIFT"] + "\n")
     (out/"rummage-log.json").write_text(json.dumps({"when": time.strftime("%Y-%m-%d %H:%M"), "disk": disk, "connectors": conn,
         "cost_usd": res.get("total_cost_usd"), "calls": calls}, indent=1))
-    print(f"Done: {sum(1 for c in calls if "tool" in c)} look-ups, ${res.get('total_cost_usd', 0):.2f}. Read and edit {out}/about-me.md. The full list of what was opened is in rummage-log.json.")
+    print(f"Done: {sum(1 for c in calls if 'tool' in c)} look-ups, ${res.get('total_cost_usd', 0):.2f}. Read and edit {out}/about-me.md. The full list of what was opened is in rummage-log.json.")
 else:
     qa = [(q, ans) for q, ans in interview() if ans]
     (out/"about-me.md").write_text("# About me\n\nIn my own words, from questions leftokens asked me. This file is mine to edit.\n\n"

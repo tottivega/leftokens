@@ -9,7 +9,7 @@
 1. **You pick a commission** from the menu below and set an allotment: an amount of usage, or "whatever is left this week".
 2. **The model works alone.** It never comes back with questions. It plans against the allotment, watches its real spend, and keeps going toward the goal until the allotment is used.
 3. **A second model reviews the result.** About a tenth of the allotment pays for a fresh model that tries to break what was made. You read its verdict unedited.
-4. **You decide what happens next.** Everything stays on your machine. Nothing is posted, pushed or sent.
+4. **You decide what happens next.** The work stays in a folder on your machine. The model is told not to post, push or send anything, and what happens to the result is up to you.
 
 ## The menu
 
@@ -55,6 +55,8 @@ Each pilot ran alone on about $15 of usage at list prices, which bought one to t
 | The Shelf | The missing second half of a game its owner had not touched in five months: fifteen more nights and an ending, as ten patches | Critic: "solid". It showed that the report's headline balance claim came from a faulty experiment. We confirmed the patches apply cleanly to the owner's current code |
 | The Rival | A competitor to a film-picking app its owner had built, ten reproducible bugs in the original, and a patch that gets a couple to a match in about a third fewer cards | Critic: "impressive". It reproduced all ten bugs and the speed-up, and showed that two of the comparisons against the rival were more flattering than the evidence. We opened the side-by-side page and it plays |
 
+**[Try it in your browser](https://tottivega.github.io/leftokens/showcase/restoration/metacat.html)**, and read the maker's report and the critic's review in [docs/showcase/restoration](docs/showcase/restoration).
+
 Here is what The Restoration left behind: Metacat, a 1999 program from Douglas Hofstadter's research group that solves letter analogies, running its original code in a web page. Before, running it took an unmaintained window toolkit or an old virtual machine. The critic ran its own problems on the original and on this version and found no differences in 9,879 steps.
 
 ![Metacat running in a browser: it has just worked through "abc changes to abd; what does xyz change to?" and answered xyd](docs/restoration.png)
@@ -63,7 +65,7 @@ And the top of The Second Look's page:
 
 ![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
 
-Two more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
+The Deep Dive finished too (critic: "solid"). The Proof had not finished when this was written. Any commission whose pilot disappoints gets cut from the menu.
 
 ## Why there is a critic
 
@@ -73,11 +75,11 @@ A model reporting on its own work is too kind to it. In these pilots the critic,
 - That an experiment "banning" one option had not banned it, so the report's main conclusion did not follow.
 - Pages a tool labelled "exact" that were wrong, where the report had admitted to 3 and there were 25.
 
-It also said plainly what was good, and reproduced the main results before saying so. When we gave two makers a little extra to act on their reviews, both fixed most findings and listed what they could not.
+It also said plainly what was good, and reproduced the main results before saying so. When we gave three makers a little extra to act on their reviews, each fixed the main findings, withdrew what did not hold, and listed what it could not fix.
 
 ## Try the pilot rig
 
-The rig is test code, not the product. It works on Linux and on Windows through WSL. It needs [Claude Code](https://claude.com/claude-code) signed in, Python 3, Node, `uv`, `bubblewrap` and systemd.
+The rig is test code, not the product. It works on Linux and on Windows through WSL. It needs [Claude Code](https://claude.com/claude-code) signed in, Python 3.10 or later, Node, `uv`, `bubblewrap` and systemd. `./leftokens doctor` checks all of it, including that the sandbox starts.
 
 ```bash
 git clone https://github.com/tottivega/leftokens && cd leftokens/pilots
@@ -105,14 +107,14 @@ Results appear in `pilots/runs/missing-tool/`: start with `REPORT.md`, then `CRI
 
 **Before you run it, know that:**
 
-- It spends real usage from your plan, up to the amount you set.
+- It spends real usage from your plan: about the amount you set. The last step can overshoot by a little.
 - [SECURITY.md](SECURITY.md) says what the sandbox protects and what it does not. Read it first.
-- The model has internet access inside the sandbox. It is told not to post or contact anyone, and we have not seen it do so, but the sandbox does not enforce that.
-- Anthropic documents that a signed-in `claude -p` draws from your plan. Its terms do not say whether unattended, scheduled runs are allowed. Until that is clear, start runs yourself.
+- The sandbox hides your files but not your network. A run can reach the internet, services on your own machine and your local network. It is told not to post or contact anyone, and we have not seen it do so, but nothing enforces that.
+- Check that your plan allows this. Anthropic documents that a signed-in `claude -p` draws from your plan's limits, but its [consumer terms](https://www.anthropic.com/legal/consumer-terms) restrict automated access, and we do not know how they apply to long unattended runs. Read them yourself. The rig can resume and wait out usage limits by itself; whether to let it is your call.
 
 ## The commissions about you
 
-The Gift, The Shelf, The Deep Dive and The Rival need to know something about you. leftokens asks permission first, separately for your files and for your connected accounts. A separate model that can only read does the looking, and only its short summary is kept, in a `me/` folder that never leaves your machine and that git ignores. If you say no, it asks you seven questions instead. Details are in [DESIGN.md](DESIGN.md).
+The Gift, The Shelf, The Deep Dive and The Rival need to know something about you. leftokens asks permission first, separately for your files and for your connected accounts. A separate model that can only read does the looking. What it reads is sent to Anthropic to be processed, like anything you show Claude. leftokens keeps only its short summary and a list of what it opened, in a `me/` folder that git ignores. The summary is then given to the commissions that need it. If you say no, it asks you seven questions instead. Details are in [DESIGN.md](DESIGN.md).
 
 ## Contributing
 
@@ -120,4 +122,6 @@ The most useful thing you can send is **a commission idea**: something a model c
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The showcase in `docs/showcase/` has its own licences.
+
+leftokens is an independent project. It is not affiliated with or endorsed by Anthropic.

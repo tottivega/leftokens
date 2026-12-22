@@ -12,6 +12,7 @@ Test code for trying commissions. It is deliberately small and will be replaced 
 | `rig/status.py` | The status view |
 | `rig/autoresume.sh` | Carries on interrupted runs, also after a reboot |
 | `rig/check.sh` | The checks every pull request must pass |
+| `rig/preflight.py` | Checks a run has what it needs before anything is spent, and fills the briefs' `<<tokens>>` |
 | `rig/run.py` | The runner: the maker works until about 90% of the allotment is used, then a fresh critic gets the rest (at least $0.60) |
 | `rig/bin/box` | The sandbox every shell command runs in. It hides your home folder and other drives |
 | `rig/hook.py` | Shows the model its real spend as it works |
@@ -56,8 +57,8 @@ It asks before looking at anything. The Shelf and The Rival also need a copy of 
 
 ## Known limits
 
-- Linux or WSL only: it needs `bubblewrap` and systemd user services.
-- The sandbox allows internet access, and it can read system files outside your home folder.
+- Linux or WSL only: it needs `bubblewrap` and systemd user services. On Ubuntu 24.04 and later the sandbox may need a system setting changed; `./leftokens doctor` tells you.
+- The sandbox does not isolate the network: a run can reach the internet, your machine's own services and your local network. It can read system files outside your home folder.
 - A reboot stops every run. `./leftokens autoresume on` carries them on.
 - Two copies of the repo on one machine share run names, so use different names in each.
 - Costs are estimated from list prices; on a subscription they show as a share of your limits instead.
