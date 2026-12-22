@@ -33,7 +33,7 @@ def turn(prompt, session, budget, first):
     cmd = ["claude", "-p", "--model", model, "--effort", "high", "--output-format", "stream-json", "--verbose",
            "--include-partial-messages", "--setting-sources", "", "--strict-mcp-config", "--settings", json.dumps(settings),
            "--tools", "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch", "--permission-mode", "dontAsk",
-           "--allowedTools", "Bash(box *)", "Read(./**)", "Edit(./**)", "Write(./**)", "Glob", "Grep", "WebSearch", "WebFetch",
+           "--allowedTools", "Bash(box *)", "Read(./**)", "Edit(./**)", "Write(./**)", "WebSearch", "WebFetch",  # Glob and Grep follow the Read rule; naming them bare lets them search the whole disk
            "--max-budget-usd", f"{allot:.2f}"] + (["--session-id", session] if first else ["--resume", session])
     p = subprocess.Popen(cmd, cwd=ws, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          stderr=open(log/"stderr.txt", "a"), text=True)

@@ -55,3 +55,8 @@ Piloted: Gift, Bug Whisperer, Free time (2026-12-15). Each of the rest needs a p
 - Runs died three times. Twice the cause was unknown; the third was proven: one pilot's process grew to 6 GB, the machine ran out of memory, and every run died with it. Windows sleep settings were not involved.
 - A run must have a hard memory and CPU cap enforced by the system, not requested in the brief, and must run outside the app that launched it. Pilots now run as systemd user services with `MemoryMax`.
 - Every run must be resumable, and leftokens should resume by itself after a reboot.
+
+## Security findings (added 2026-12-22)
+
+- **The run's search tools were not confined.** The rig allowed `Glob` and `Grep` by bare name, which let a run list and search files anywhere on disk, although `Read` was limited to the run folder. Found by testing a claim in SECURITY.md before publishing it. Fixed: only `Read(./**)` is allowed, and search follows it. We checked the logs of all ten pilot runs: none had searched or read outside its folder, apart from its own tool-output files. `rig/check.sh` now fails if the bare names return.
+- Lesson: every sentence in SECURITY.md needs a test behind it.

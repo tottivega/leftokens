@@ -33,5 +33,10 @@ for f in pilots/briefs/[!_]*.md; do
   [ -n "$bad" ] && say "$f uses an unknown token: $bad"
 done
 
+# 4. The runner must not hand the model bare Glob or Grep: unscoped, they can search the whole disk.
+if grep -nE '"--allowedTools".*"(Glob|Grep)"' pilots/rig/run.py; then
+  say "run.py allows Glob or Grep without a folder scope"
+fi
+
 if [ $fail = 0 ]; then echo "All checks passed."; fi
 exit $fail
