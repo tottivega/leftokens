@@ -52,6 +52,10 @@ Each pilot ran alone on about $15 of usage at list prices, roughly an hour of wo
 | The Missing Tool | A tool that gives an ebook the page numbers of its print edition, so you can cite from it | Critic: "solid". On our own test it placed 367 of 383 pages at exactly the right words; the ones we looked at among the other 16 were blank pages before a chapter |
 | The Second Look | A re-check of 1950s claims about von Neumann's middle-square random numbers | Critic: "solid", and it found a display bug the maker missed. We confirmed two of the main results with our own code |
 
+Here is the top of what The Second Look left behind: a single web page, made by a model working alone for under two hours.
+
+![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
+
 Five more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
 
 ## Try the pilot rig
