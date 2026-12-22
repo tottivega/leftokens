@@ -1,8 +1,39 @@
 #!/usr/bin/env bash
-# launch.sh <name> [resume] : run one pilot as a capped systemd user service, outside whatever app started it.
-cd "$(dirname "$0")/.." || exit 1; n=$1; shift
-mem=3G
-seed=(); [ -d "runs/$n/project" ] && seed=(-E LEFTOKENS_SEEDED=1)
-systemd-run --user --quiet --collect --unit="leftokens-$n" -p MemoryMax=$mem -p OOMPolicy=continue -p MemorySwapMax=256M -p CPUQuota=200% \
+# launch.sh <name> [resume] : run one commission as a capped systemd user service, outside whatever app started it.
+# Usually called through ../leftokens. USD = allotment at list prices (default 15), MODEL = model id, MEM = memory cap (default 3G).
+cd "$(dirname "$0")/.." || exit 1
+n=$1
+shift
+brief="briefs/${n%%@*}.md"
+if [ ! -f "$brief" ]; then
+  echo "No brief called '${n%%@*}'. See: ./leftokens menu" >&2
+  exit 2
+fi
+for t in claude bwrap node uv python3 systemd-run; do
+  if ! command -v "$t" >/dev/null; then
+    echo "Missing: $t. Run ./leftokens doctor" >&2
+    exit 2
+  fi
+done
+u="leftokens-$n"
+if systemctl --user is-active --quiet "$u"; then
+  echo "$n is already running. See: ./leftokens status" >&2
+  exit 2
+fi
+if [ "$1" = resume ]; then
+  if [ ! -f "logs/$n/fuel.json" ]; then
+    echo "Nothing to resume for $n." >&2
+    exit 2
+  fi
+elif [ -e "logs/$n" ]; then
+  echo "$n has run before. Resume it (./leftokens resume $n) or use a new name, like $n@2." >&2
+  exit 2
+fi
+mkdir -p logs runs
+systemctl --user reset-failed "$u" 2>/dev/null
+seed=()
+if [ -d "runs/$n/project" ]; then seed=(-E LEFTOKENS_SEEDED=1); fi
+systemd-run --user --quiet --collect --unit="$u" -p MemoryMax="${MEM:-3G}" -p OOMPolicy=continue -p MemorySwapMax=256M -p CPUQuota=200% \
   -p WorkingDirectory="$PWD" -p StandardOutput=append:"$PWD/logs/$n.unit.txt" -p StandardError=append:"$PWD/logs/$n.unit.txt" \
-  -E PATH="$PATH" -E HOME="$HOME" "${seed[@]}" python3 rig/run.py "$n" "${MODEL:-claude-opus-5-6}" "${USD:-15}" "$@"
+  -E PATH="$PATH" -E HOME="$HOME" "${seed[@]}" python3 rig/run.py "$n" "${MODEL:-claude-opus-5-6}" "${USD:-15}" "$@" || exit 1
+echo "Started $n with \$${USD:-15}. It runs in the background. Check on it with: ./leftokens status"

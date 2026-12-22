@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# leftokens: one command for the pilot rig. Run it with no arguments to see what it can do.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --usd) export USD=$2; shift 2 ;;
+    --model) export MODEL=$2; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+cmd=${args[0]:-help}
+name=${args[1]:-}
+
+need_name() {
+  if [ -z "$name" ]; then
+    echo "$1" >&2
+    exit 2
+  fi
+}
+
+unfinished() {
+  for f in logs/*/fuel.json; do
+    [ -f "$f" ] || continue
+    n=$(basename "$(dirname "$f")")
+    [ -f "logs/$n/summary.json" ] && continue
+    systemctl --user is-active --quiet "leftokens-$n" && continue
+    echo "$n"
+  done
+}
+
+case "$cmd" in
+  menu)
+    for f in briefs/[!_]*.md; do
+      printf '  %-14s %s\n' "$(basename "$f" .md)" "$(sed -n 1p "$f" | sed 's/^The commission: //')"
+    done
+    ;;
+  run)
+    need_name "Which commission? See: ./leftokens menu"
+    bash rig/launch.sh "$name"
+    ;;
+  resume)
+    if [ -n "$name" ]; then
+      if [ -z "$USD" ]; then
+        USD=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['allot'])" "logs/$name/fuel.json" 2>/dev/null)
+        export USD
+      fi
+      [ -f "logs/$name/stopped" ] && rm -f "logs/$name/stopped"
+      bash rig/launch.sh "$name" resume
+    else
+      for n in $(unfinished); do "$0" resume "$n"; done
+    fi
+    ;;
+  status) python3 rig/status.py ;;
+  watch) python3 rig/status.py --watch ;;
+  stop)
+    need_name "Which run? See: ./leftokens status"
+    touch "logs/$name/stopped"
+    systemctl --user stop "leftokens-$name" && echo "Stopped $name. Its files are kept; ./leftokens resume $name carries on."
+    ;;
+  about-me) python3 rig/rummage.py "${args[@]:1}" ;;
+  autoresume) bash rig/autoresume.sh "$name" ;;
+  doctor)
+    ok=1
+    for t in claude bwrap node uv python3 systemd-run git; do
+      if command -v "$t" >/dev/null; then
+        printf '  ok       %s\n' "$t"
+      else
+        printf '  MISSING  %s\n' "$t"
+        ok=0
+      fi
+    done
+    if ! systemctl --user list-units >/dev/null 2>&1; then
+      echo "  MISSING  systemd user services (on WSL: set systemd=true under [boot] in /etc/wsl.conf)"
+      ok=0
+    fi
+    if ! loginctl show-user "$USER" -p Linger 2>/dev/null | grep -q yes; then
+      echo "  note     runs stop when you log out. To keep them going: loginctl enable-linger $USER"
+    fi
+    if [ $ok = 1 ]; then
+      echo "Ready."
+    else
+      echo "Install what is missing, then run this again."
+      exit 1
+    fi
+    ;;
+  *)
+    cat <<'H'
+leftokens: spend leftover usage on one ambitious piece of work.
+
+  ./leftokens menu                    the commissions you can run
+  ./leftokens run <name> [--usd 5]    start one in the background (default $15 at list prices)
+  ./leftokens status                  every run: alive or not, what it is doing, what it has spent
+  ./leftokens watch                   the same, refreshed every 10 seconds
+  ./leftokens resume [<name>]         carry on a run that was interrupted (no name: all of them)
+  ./leftokens stop <name>             stop a run; its files are kept
+  ./leftokens autoresume on|off       carry on interrupted runs by itself, also after a reboot
+  ./leftokens about-me                let leftokens learn about you, with permission, for the personal commissions
+  ./leftokens doctor                  check that everything it needs is installed
+
+Results land in runs/<name>/. Read REPORT.md first, then CRITIC.md.
+H
+    ;;
+esac
