@@ -24,7 +24,7 @@ For the model: 10 Free time
 11 Or tell me what to use them on instead.
 
 Piloted on Fable 5.2 and Opus 5.5 (2026-12-15): Gift, Bug Whisperer, Free time.
-Piloted on Opus 5.6 at $15 each (2026-12-22): Missing Tool (solid), Second Look (solid), Restoration (impressive), Shelf (solid). Proof, Rival and Deep Dive were still running when this was written. Any commission whose pilot disappoints is cut.
+Piloted on Opus 5.6 at $15 each (2026-12-22): Missing Tool (solid), Second Look (solid), Restoration (impressive), Shelf (solid), Rival (impressive). Proof and Deep Dive were still running when this was written. Any commission whose pilot disappoints is cut.
 
 ## Findings from pilots
 
@@ -74,7 +74,7 @@ Open question, not yet decided. After the critic has written its verdict, the ma
 
 ## What the Opus 5.6 pilots taught us (2026-12-22)
 
-- **The critic earns its tenth.** In three of four finished pilots it overturned or corrected something the maker's report stated as fact, and in each case it reproduced the good parts too.
+- **The critic earns its tenth.** In four of five finished pilots it overturned or corrected something the maker's report stated as fact, and in each case it reproduced the good parts too.
 - **The maker needs a warning before the end.** A $2 test run was cut off mid-build and left a half-filled page. The spend gauge now says "finish what is in hand" at 80% and "start nothing new" at 90%.
 - **The critic needs a floor, and must write early.** With a tenth of a small allotment it was cut off before writing a verdict. It now gets at least $0.60 and writes a provisional verdict first.
 - **Small allotments make broken things.** $2 produced a page its own critic called broken. Under roughly $5 a commission should be refused or scoped down by the menu itself.

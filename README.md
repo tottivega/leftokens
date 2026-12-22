@@ -53,6 +53,7 @@ Each pilot ran alone on about $15 of usage at list prices, which bought one to t
 | The Second Look | A re-check of 1950s claims about von Neumann's middle-square random numbers | Critic: "solid", and it found a display bug the maker missed. Given $0.47 more, the maker fixed it. We confirmed two of the main results with our own code |
 | The Restoration | Metacat, a 1999 analogy-making program, running its original code in a single offline web page | Critic: "impressive", though it says "lost" overstates it: the original can still be installed with effort. We opened it offline and it solved a demo problem |
 | The Shelf | The missing second half of a game its owner had not touched in five months: fifteen more nights and an ending, as ten patches | Critic: "solid". It showed that the report's headline balance claim came from a faulty experiment. We confirmed the patches apply cleanly to the owner's current code |
+| The Rival | A competitor to a film-picking app its owner had built, ten reproducible bugs in the original, and a patch that gets a couple to a match in about a third fewer cards | Critic: "impressive". It reproduced all ten bugs and the speed-up, and showed that two of the comparisons against the rival were more flattering than the evidence. We opened the side-by-side page and it plays |
 
 Here is what The Restoration left behind: Metacat, a 1999 program from Douglas Hofstadter's research group that solves letter analogies, running its original code in a web page. Before, running it took an unmaintained window toolkit or an old virtual machine. The critic ran its own problems on the original and on this version and found no differences in 9,879 steps.
 
@@ -62,7 +63,7 @@ And the top of The Second Look's page:
 
 ![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
 
-Three more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
+Two more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
 
 ## Why there is a critic
 
