@@ -6,3 +6,5 @@ pilots/old/
 __pycache__/
 *.pyc
 .env*
+pilots/rig/queue.sh
+pilots/rig/wait_change.sh

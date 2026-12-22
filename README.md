@@ -63,10 +63,24 @@ git clone https://github.com/tottivega/leftokens && cd leftokens/pilots
 ```
 
 ```bash
-USD=5 bash rig/launch.sh missing-tool
+./leftokens doctor
 ```
 
-That runs one commission in a sandbox that cannot see your home folder, with a memory cap, as a background service. Results appear in `pilots/runs/missing-tool/`: start with `REPORT.md`, then `CRITIC.md`. [pilots/README.md](pilots/README.md) explains the rest.
+```bash
+./leftokens run missing-tool --usd 5
+```
+
+```bash
+./leftokens status
+```
+
+`doctor` checks that everything is installed. `run` starts one commission in the background, in a sandbox that cannot see your home folder and with a memory cap. `status` shows whether it is alive, what it is doing and what it has spent:
+
+```
+missing-tool   making     [####......] $  2.10 of $5.00      14 min  Bash: Run the accuracy check on the held-out books
+```
+
+Results appear in `pilots/runs/missing-tool/`: start with `REPORT.md`, then `CRITIC.md`. [pilots/README.md](pilots/README.md) explains the rest.
 
 **Before you run it, know that:**
 

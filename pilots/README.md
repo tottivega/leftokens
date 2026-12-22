@@ -7,41 +7,45 @@ Test code for trying commissions. It is deliberately small and will be replaced 
 | Path | What it is |
 |---|---|
 | `briefs/` | One brief per commission. `_common.md` is given to every maker, `_critic.md` to every reviewer |
+| `leftokens` | The one command you use; the rest are its parts |
 | `rig/launch.sh` | Starts one commission as a background service with a memory and CPU cap |
+| `rig/status.py` | The status view |
+| `rig/autoresume.sh` | Carries on interrupted runs, also after a reboot |
+| `rig/check.sh` | The checks every pull request must pass |
 | `rig/run.py` | The runner: the maker works until 90% of the allotment is used, then a fresh critic gets the rest |
 | `rig/bin/box` | The sandbox every shell command runs in. It hides your home folder and other drives |
 | `rig/hook.py` | Shows the model its real spend as it works |
 | `rig/supervise.sh` | Restarts runs that die, from where they stopped |
 | `rig/rummage.py` | Asks permission, then learns about you for the personal commissions |
 
-## Run a commission
+## Commands
 
 ```bash
-USD=5 bash rig/launch.sh missing-tool
+./leftokens
 ```
 
-The name is a file in `briefs/` without `.md`. `USD` is the allotment at API list prices (default 15) and `MODEL` picks the model (default `claude-opus-5-6`).
+With no arguments it lists everything it can do. The main ones:
 
-Watch it:
+| Command | What it does |
+|---|---|
+| `./leftokens doctor` | Checks that everything it needs is installed |
+| `./leftokens menu` | Lists the commissions (the files in `briefs/`) |
+| `./leftokens run missing-tool --usd 5` | Starts one in the background. `--usd` is the allotment at API list prices (default 15); `--model` picks the model (default `claude-opus-5-6`) |
+| `./leftokens status` | Every run: alive or not, what it is doing, what it has spent |
+| `./leftokens resume` | Carries on runs that were interrupted by a crash or reboot |
+| `./leftokens autoresume on` | Does that by itself every two minutes, also after a reboot |
+| `./leftokens stop missing-tool` | Stops a run and keeps its files |
 
-```bash
-cat logs/missing-tool/fuel.json
-```
+To run the same commission twice, give the second run a suffix: `./leftokens run missing-tool@2`.
 
-Resume it after a crash or reboot:
-
-```bash
-USD=5 bash rig/launch.sh missing-tool resume
-```
-
-When it finishes, `logs/missing-tool/summary.json` appears. Read `runs/missing-tool/REPORT.md`, then `CRITIC.md`.
+When a run finishes, read `runs/<name>/REPORT.md`, then `CRITIC.md`. `logs/<name>/summary.json` has the costs.
 
 ## The personal commissions
 
 The Gift, The Shelf, The Deep Dive and The Rival need the private `me/` folder. Create it with:
 
 ```bash
-python3 rig/rummage.py
+./leftokens about-me
 ```
 
 It asks before looking at anything. The Shelf and The Rival also need a copy of your project in `runs/shelf/project/` or `runs/rival/project/`, and a one-sentence description of it in `me/brief-values.json`:
@@ -54,5 +58,6 @@ It asks before looking at anything. The Shelf and The Rival also need a copy of 
 
 - Linux or WSL only: it needs `bubblewrap` and systemd user services.
 - The sandbox allows internet access, and it can read system files outside your home folder.
-- A reboot stops every run. Resume them by hand or with `rig/supervise.sh`.
+- A reboot stops every run. `./leftokens autoresume on` carries them on.
+- Two copies of the repo on one machine share run names, so use different names in each.
 - Costs are estimated from list prices; on a subscription they show as a share of your limits instead.

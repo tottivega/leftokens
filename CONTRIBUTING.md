@@ -13,8 +13,9 @@ Thank you for wanting to help. This project is early, so ideas count as much as 
 
 1. For anything larger than a small fix, open an issue first so we can agree on the direction.
 2. Branch from `main` and keep each pull request to one change.
-3. Say what you changed, why, and how you checked it. If you changed a brief or the rig, run one small commission (`USD=2` is enough) and say what happened.
-4. If a model wrote the change, that is fine. You are still the one vouching for it: read it and run it before you send it.
+3. Run `bash pilots/rig/check.sh`. The same checks run on every pull request.
+4. Say what you changed, why, and how you checked it. If you changed a brief or the rig, run one small commission (`--usd 2` is enough) and say what happened.
+5. If a model wrote the change, that is fine. You are still the one vouching for it: read it and run it before you send it.
 
 `main` only changes through pull requests, and a maintainer reviews each one.
 
