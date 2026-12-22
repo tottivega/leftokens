@@ -29,7 +29,8 @@
 | 5 | The Bug Whisperer | Old bug reports in an open source project, reproduced and diagnosed, ready to hand to its maintainers |
 | 6 | The Missing Tool | A small tool people keep asking for that nobody has built |
 | 7 | The Proof | Published mathematical claims turned into machine-checked proofs |
-| 8 | The Restoration | Old software that no longer runs, running again |
+| 8 | The Shelf | The missing second half of a game its owner had not touched in five months: fifteen more nights and an ending, as ten patches | Critic: "solid". It showed that the report's headline balance claim came from a faulty experiment. We confirmed the patches apply cleanly to the owner's current code |
+| The Restoration | Old software that no longer runs, running again |
 | 9 | The Restoration | Metacat, a 1999 analogy-making program, running its original code in a single offline web page | Critic: "impressive", though it says "lost" overstates it: the original can still be installed with effort. We opened it offline and it solved a demo problem |
 | The Second Look | An old published result, re-checked from scratch and pushed further |
 
@@ -61,7 +62,17 @@ And the top of The Second Look's page:
 
 ![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
 
-Four more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
+Three more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
+
+## Why there is a critic
+
+A model reporting on its own work is too kind to it. In these pilots the critic, a fresh model with a tenth of the allotment, found:
+
+- 24 wrong numbers in a table that the maker's own page test had passed.
+- That an experiment "banning" one option had not banned it, so the report's main conclusion did not follow.
+- Pages a tool labelled "exact" that were wrong, where the report had admitted to 3 and there were 25.
+
+It also said plainly what was good, and reproduced the main results before saying so. When we gave two makers a little extra to act on their reviews, both fixed most findings and listed what they could not.
 
 ## Try the pilot rig
 
