@@ -34,7 +34,7 @@ def show():
         n = f.parent.name
         try: s = json.loads(f.read_text())
         except ValueError: continue
-        alive = subprocess.run(["systemctl", "--user", "is-active", "--quiet", f"leftokens-{n}"]).returncode == 0
+        alive = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "leftokens-" + n.replace("@", "-")]).returncode == 0
         stream = f.parent/"stream.jsonl"
         quiet = (time.time() - stream.stat().st_mtime) / 60 if stream.exists() else 0
         if (f.parent/"summary.json").exists():

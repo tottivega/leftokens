@@ -25,7 +25,7 @@ unfinished() {
     [ -f "$f" ] || continue
     n=$(basename "$(dirname "$f")")
     [ -f "logs/$n/summary.json" ] && continue
-    systemctl --user is-active --quiet "leftokens-$n" && continue
+    systemctl --user is-active --quiet "leftokens-${n//@/-}" && continue
     echo "$n"
   done
 }
@@ -57,7 +57,7 @@ case "$cmd" in
   stop)
     need_name "Which run? See: ./leftokens status"
     touch "logs/$name/stopped"
-    systemctl --user stop "leftokens-$name" && echo "Stopped $name. Its files are kept; ./leftokens resume $name carries on."
+    systemctl --user stop "leftokens-${name//@/-}" && echo "Stopped $name. Its files are kept; ./leftokens resume $name carries on."
     ;;
   about-me) python3 rig/rummage.py "${args[@]:1}" ;;
   autoresume) bash rig/autoresume.sh "$name" ;;

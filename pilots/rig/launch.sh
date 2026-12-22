@@ -15,7 +15,7 @@ for t in claude bwrap node uv python3 systemd-run; do
     exit 2
   fi
 done
-u="leftokens-$n"
+u="leftokens-${n//@/-}"
 if systemctl --user is-active --quiet "$u"; then
   echo "$n is already running. See: ./leftokens status" >&2
   exit 2

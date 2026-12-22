@@ -37,10 +37,10 @@ E
       [ -f "$f" ] || continue
       n=$(basename "$(dirname "$f")")
       [ -f "logs/$n/summary.json" ] && continue
-      systemctl --user is-active --quiet "leftokens-$n" && continue
+      systemctl --user is-active --quiet "leftokens-${n//@/-}" && continue
       [ -f "logs/$n/stopped" ] && continue
       running=$(systemctl --user list-units 'leftokens-*.service' --state=active --no-legend | grep -vc -e autoresume -e supervise)
-      [ "$running" -ge 4 ] && break
+      [ "$running" -ge "${LEFTOKENS_MAX:-4}" ] && break
       tries=$(cat "logs/$n/tries" 2>/dev/null || echo 0)
       [ "$tries" -ge 5 ] && continue
       echo $((tries + 1)) > "logs/$n/tries"
