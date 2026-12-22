@@ -23,7 +23,8 @@ For everyone: 5 The Bug Whisperer · 6 The Missing Tool · 7 The Proof · 8 The 
 For the model: 10 Free time
 11 Or tell me what to use them on instead.
 
-Piloted: Gift, Bug Whisperer, Free time (2026-12-15). Each of the rest needs a pilot before launch; any that disappoints is cut.
+Piloted on Fable 5.2 and Opus 5.5 (2026-12-15): Gift, Bug Whisperer, Free time.
+Piloted on Opus 5.6 at $15 each (2026-12-22): Missing Tool (solid), Second Look (solid), Restoration (impressive), Shelf (solid). Proof, Rival and Deep Dive were still running when this was written. Any commission whose pilot disappoints is cut.
 
 ## Findings from pilots
 
@@ -69,3 +70,13 @@ Open question, not yet decided. After the critic has written its verdict, the ma
 - **The Missing Tool:** thirteen findings. For $2.01 the maker fixed two wrong-page causes with new tests, corrected its own undercount (25 pages, where it had said 3), moved the padded demand rows aside, and listed four things it tried and could not fix. Its 29 tests pass when we run them.
 - **Cost of coming back late:** about $1.30 of that $2.01 went on re-reading the run's own history, because the pass started an hour after the run ended. Run straight after the critic, it would cost far less.
 - A first reading: the pass is cheap next to the run (3% and 13% here) and turns "solid, with a bug" into "solid". The risk is that nobody reviews the fixes, so the maker must list what it did not do, and it did.
+
+## What the Opus 5.6 pilots taught us (2026-12-22)
+
+- **The critic earns its tenth.** In three of four finished pilots it overturned or corrected something the maker's report stated as fact, and in each case it reproduced the good parts too.
+- **The maker needs a warning before the end.** A $2 test run was cut off mid-build and left a half-filled page. The spend gauge now says "finish what is in hand" at 80% and "start nothing new" at 90%.
+- **The critic needs a floor, and must write early.** With a tenth of a small allotment it was cut off before writing a verdict. It now gets at least $0.60 and writes a provisional verdict first.
+- **Small allotments make broken things.** $2 produced a page its own critic called broken. Under roughly $5 a commission should be refused or scoped down by the menu itself.
+- **Coming back to a finished run is expensive.** Resuming an hour-old session re-reads its whole history at full price: $1.30 for The Missing Tool and $2.25 for The Shelf before any work. Anything that continues a run should follow it immediately.
+- **A cap must kill the tool, not the run.** The first memory cap took the whole run down with the offending process and cost five pilots two hours.
+- **A person must be told, not left to ask.** Runs moved out of the launching app stopped reporting to it. The status view (`./leftokens status`) is the first answer; the product needs a push.
