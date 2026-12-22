@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>if (screen.width < 1400) document.querySelector("meta[name=viewport]").content = "width=1400"; // phones and tablets: show the whole desktop, pinch to zoom</script>
+<title>Metacat 1.2</title>
+<style>
+/*FONTS*/
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #4f6272; font: 14px/1.45 MetaSans, Arial, sans-serif; color: #111; }
+#desktop { position: absolute; inset: 0 0 34px 0; overflow: auto; }
+#dock { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #d9d9d9; border-top: 1px solid #fff; display: flex; align-items: center; gap: 6px; padding: 0 8px; white-space: nowrap; z-index: 100000; }
+#dock b { font-weight: bold; } #dock .sp { flex: 1; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; color: #333; }
+#dock button, .tk-button { background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; font: bold 13px MetaSans, Arial, sans-serif; cursor: pointer; color: #000; }
+#dock button { padding: 4px 10px; }
+#dock button:active, .tk-button:active:enabled { border-color: #828282 #fff #fff #828282; }
+#dock button:hover { background: #ececec; }
+button:focus-visible, input:focus-visible { outline: 2px solid #1a4f9c; outline-offset: 0; }
+.tk-win { position: absolute; background: #d9d9d9; border: 1px solid #22303a; box-shadow: 2px 3px 9px rgba(0,0,0,.35); box-sizing: content-box; }
+.tk-title { height: 24px; line-height: 24px; padding: 0 28px 0 8px; background: #2d3e4a; color: #fff; font: bold 12.5px/24px MetaSans, Arial, sans-serif; cursor: move; user-select: none; touch-action: none; overflow: hidden; white-space: nowrap; }
+
+.tk-title span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.tk-close { position: absolute; right: 1px; top: 1px; width: 24px; height: 22px; border: 0; background: none; color: #fff; font: 18px/20px Arial, sans-serif; cursor: pointer; }
+.tk-close:hover { background: #a33; } [data-title="Metacat Control Panel"] .tk-close { display: none; }
+.tk-body { position: relative; overflow: hidden; }
+.tk-canvas { border: 1px solid #d9d9d9; overflow: hidden; } .tk-canvas canvas { display: block; touch-action: manipulation; }
+.tk-scrollframe, .tk-frame { overflow: hidden; }
+.tk-label { padding: 2px; white-space: pre; text-align: center; }
+.tk-button { padding: 0; border-width: 1px; box-shadow: 0 0 0 0 transparent; } .tk-button:hover:enabled { background: var(--active, #ececec); }
+.tk-button { outline: none; } .tk-button:focus-visible { outline: 2px solid #1a4f9c; }
+.tk-button:disabled { color: #a3a3a3; cursor: default; }
+.tk-entry { border: 1px solid; border-color: #828282 #fff #fff #828282; padding: 0 2px; border-radius: 0; }
+.tk-entry:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+.tk-text { margin: 0; padding: 8px 12px; overflow: auto; white-space: pre-wrap; }
+.tk-scale { -webkit-appearance: none; appearance: none; margin: 0; padding: 2px; background: transparent; }
+.tk-scale::-webkit-slider-runnable-track { height: 14px; background: #b3b3b3; border: 1px solid; border-color: #828282 #fff #fff #828282; }
+.tk-scale::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 12px; background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; }
+.tk-scale::-moz-range-track { height: 14px; background: #b3b3b3; border: 1px solid #828282; }
+.tk-scale::-moz-range-thumb { width: 28px; height: 11px; background: #d9d9d9; border: 1px solid #828282; border-radius: 0; }
+.tk-bar { position: absolute; background: #b3b3b3; touch-action: none; } .tk-bar-v { left: 0; top: 0; bottom: 0; width: 15px; } .tk-bar-h { left: 0; right: 0; bottom: 0; height: 15px; }
+.tk-arrow { position: absolute; width: 15px; height: 15px; font-size: 8px; line-height: 13px; text-align: center; background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; user-select: none; }
+.tk-arrow.a1 { left: 0; top: 0; } .tk-arrow.a2 { right: 0; bottom: 0; }
+.tk-thumb { position: absolute; background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; } .tk-bar-v .tk-thumb { left: 0; right: 0; } .tk-bar-h .tk-thumb { top: 0; bottom: 0; }
+.tk-grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, #777 50% 58%, transparent 58% 70%, #777 70% 78%, transparent 78%); }
+.tk-menubar { height: 28px; display: flex; width: max-content; min-width: 100%; background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; }
+.tk-mb { background: none; border: 0; padding: 0 9px; cursor: pointer; color: #000; white-space: nowrap; } .tk-mb:hover, .tk-mb-on { background: #ececec; } .tk-mb.off, .tk-mi.off { color: #a3a3a3 !important; cursor: default; }
+.tk-menu { position: fixed; z-index: 100001; background: #d9d9d9; border: 1px solid; border-color: #fff #828282 #828282 #fff; box-shadow: 2px 3px 8px rgba(0,0,0,.35); max-height: calc(100vh - 8px); overflow: auto; }
+.tk-mi { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: #d9d9d9; padding: 3px 10px; text-align: left; cursor: pointer; white-space: nowrap; } .tk-mi:hover { filter: brightness(1.09); }
+.tk-sub { margin-left: auto; padding-left: 14px; font-size: 9px; } .tk-sep { height: 2px; margin: 3px 1px; border-top: 1px solid #828282; border-bottom: 1px solid #fff; }
+.tk-check { width: 10px; height: 10px; border: 1px solid; border-color: #828282 #fff #fff #828282; } .tk-check.on { background: #b03060; }
+.panel { position: absolute; background: #f4f1ea; border: 1px solid #22303a; box-shadow: 2px 3px 9px rgba(0,0,0,.35); display: none; }
+.panel.open { display: block; } .panel .in { padding: 12px 18px 16px; overflow: auto; }
+#about { width: min(660px, 96vw); left: 50%; top: 4vh; transform: translateX(-50%); z-index: 99999; } #about .in { max-height: calc(92vh - 70px); }
+#about h1 { font: bold 24px MetaSerif, serif; margin: 2px 0 8px; } #about h2 { font: bold 15px MetaSans, sans-serif; margin: 16px 0 4px; } #about p, #about ul { margin: 6px 0; } #about ul { padding-left: 20px; }
+#about details pre { white-space: pre-wrap; font-size: 12px; } #about summary { cursor: pointer; }
+#about .try button { font: 14px MetaSans, sans-serif; margin: 3px 6px 3px 0; padding: 5px 10px; background: #fff; border: 1px solid #22303a; cursor: pointer; } #about .try button:hover { background: #fffbe0; }
+#repl { left: 10px; bottom: 44px; width: min(620px, 96vw); z-index: 99998; background: #fff; } #repl pre { margin: 0; height: 200px; overflow: auto; padding: 6px 8px; font: 13px/1.35 "Liberation Mono", "Courier New", monospace; white-space: pre-wrap; } #repl form { display: flex; border-top: 1px solid #999; font: 13px "Liberation Mono", "Courier New", monospace; align-items: center; padding-left: 8px; } #repl input { flex: 1; border: 0; padding: 7px 6px; font: inherit; }
+#loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 20px MetaSerif, serif; text-align: center; padding: 20px; }
+@media (max-width: 700px) { #dock .sp { display: none; } }
+</style>
+</head>
+<body>
+<div id="desktop"></div>
+<div id="loading">Loading Metacat…</div>
+<div id="about" class="panel"><div class="tk-title">About Metacat<button class="tk-close" data-close="about" title="Close">×</button></div><div class="in">
+<h1>Metacat</h1>
+<p><b>If <i>abc</i> changes to <i>abd</i>, what does <i>xyz</i> change to?</b> Metacat works on puzzles like this one the way Douglas Hofstadter’s group thought minds do: thousands of tiny random agents build up and tear down perceptions until an answer feels right. It also watches itself think, notices when it is stuck in a rut, remembers its answers, and says why one is better than another.</p>
+<p class="try">Pick one to watch: <br><button data-try="abc abd xyz">abc → abd; xyz → ?</button><button data-try="abc abd mrrjjj">abc → abd; mrrjjj → ?</button><button data-try="eqe qeq abbbc">eqe → qeq; abbbc → ?</button><button data-try="xqc xqd mrrjjj mrrkkk">explain xqc → xqd; mrrjjj → mrrkkk</button></p>
+<h2>Using it</h2>
+<ul><li>Type three strings (<i>abc abd ijk</i>) in the Control Panel. <b>Go</b> loads the problem; <b>Go</b> again runs it. Add a fourth string and Metacat tries to explain that answer instead.</li>
+<li>It stops at each answer. Press <b>Go</b> again, or click the Workspace, to make it look for another.</li>
+<li><b>Demos</b> has the runs from Marshall’s 1999 dissertation, with their original random seeds.</li>
+<li>Click things: answers in the Episodic Memory, events in the Temporal Trace.</li></ul>
+<h2>Who made it</h2>
+<p>Metacat is by <b>James B. Marshall</b> (Indiana University 1999; version 1.2, 2016–2020, Sarah Lawrence College), building on <b>Copycat</b> by <b>Melanie Mitchell</b> and <b>Douglas Hofstadter</b>. It is free software under the GNU GPL, version 2 or later.</p>
+<h2>What this file is</h2>
+<p>A restoration made in December 2026. Marshall’s own Scheme program runs here, unmodified, on the real Chez Scheme (Cisco and contributors, Apache 2.0) compiled to WebAssembly. Only the dead window toolkit underneath it, SWL and Tcl/Tk, was replaced. This panel, the bar at the bottom, and the automatic window arrangement are not part of the original.</p>
+<h2>Source and licences</h2>
+<p>You may copy and share this file under the GNU GPL, version 3 or later. It carries its own source: Marshall’s original archive, everything added to it, and the scripts that build it.</p>
+<p class="try"><button id="b-src">Save the source code</button></p>
+<details id="lic"><summary>Licences of the parts</summary><pre></pre></details>
+</div></div>
+<div id="repl" class="panel"><div class="tk-title">repl<button class="tk-close" data-close="repl" title="Close">×</button></div><pre id="replout"></pre><form id="replform">&gt;<input id="replin" spellcheck="false" autocomplete="off" autocapitalize="none" aria-label="Scheme expression" placeholder="(demo run1)"></form></div>
+<div id="dock"><b>Metacat 1.2</b><span class="sp" id="status"></span><button id="b-arr">Arrange windows</button><button id="b-repl">Scheme prompt</button><button id="b-about">About</button></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

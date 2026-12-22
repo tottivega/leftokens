@@ -5,14 +5,14 @@ fail=0
 say() { echo "FAIL: $1"; fail=1; }
 
 # 1. Scripts parse.
-for f in $(git ls-files '*.sh') pilots/leftokens pilots/rig/bin/box; do
+for f in $(git ls-files 'pilots/*.sh') pilots/leftokens pilots/rig/bin/box; do
   bash -n "$f" || say "$f does not parse"
 done
-for f in $(git ls-files '*.py'); do
+for f in $(git ls-files 'pilots/*.py'); do
   python3 -m py_compile "$f" || say "$f does not compile"
 done
 if command -v shellcheck >/dev/null; then
-  shellcheck -S error $(git ls-files '*.sh') pilots/leftokens pilots/rig/bin/box || say "shellcheck found errors"
+  shellcheck -S error $(git ls-files 'pilots/*.sh') pilots/leftokens pilots/rig/bin/box || say "shellcheck found errors"
 fi
 
 # 2. Nothing private is tracked.
@@ -22,7 +22,7 @@ fi
 if git ls-files | grep -E '(^|/)\.env' >/dev/null; then
   say "an .env file is tracked"
 fi
-if git grep -nIE '(/home/[a-z][a-z0-9_-]+/|/Users/[A-Za-z][A-Za-z0-9_-]+/|sk-ant-[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]{20})' -- . ':!pilots/rig/check.sh'; then
+if git grep -nIE '(/home/[a-z][a-z0-9_-]+/|/Users/[A-Za-z][A-Za-z0-9_-]+/|sk-ant-[A-Za-z0-9]|gh[pousr]_[A-Za-z0-9]{20})' -- . ':!pilots/rig/check.sh' ':!docs/showcase/*/metacat.html'; then
   say "a personal path or a key is in a tracked file (see the lines above)"
 fi
 

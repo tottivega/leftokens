@@ -26,6 +26,7 @@ unfinished() {
     n=$(basename "$(dirname "$f")")
     [ -f "logs/$n/summary.json" ] && continue
     systemctl --user is-active --quiet "leftokens-${n//@/-}" && continue
+    [ -f "logs/$n/stopped" ] && continue
     echo "$n"
   done
 }
@@ -79,13 +80,31 @@ case "$cmd" in
       echo "  MISSING  systemd user services (on WSL: set systemd=true under [boot] in /etc/wsl.conf)"
       ok=0
     fi
+    if command -v bwrap >/dev/null; then
+      if LEFTOKENS_WS="$(mktemp -d)" rig/bin/box 'true' 2>/dev/null; then
+        echo "  ok       the sandbox starts"
+      else
+        echo "  BROKEN   the sandbox does not start. On Ubuntu 24.04 and later, unprivileged user namespaces are restricted:"
+        echo "           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0   (or add an AppArmor profile for bwrap)"
+        ok=0
+      fi
+    fi
+    if command -v claude >/dev/null; then
+      if claude auth status 2>/dev/null | grep -q '"loggedIn": true'; then
+        echo "  ok       Claude Code is signed in"
+      else
+        echo "  MISSING  Claude Code is not signed in. Run: claude auth login"
+        ok=0
+      fi
+    fi
     if ! loginctl show-user "$USER" -p Linger 2>/dev/null | grep -q yes; then
       echo "  note     runs stop when you log out. To keep them going: loginctl enable-linger $USER"
     fi
     if [ $ok = 1 ]; then
       echo "Ready."
     else
-      echo "Install what is missing, then run this again."
+      echo "Install what is missing, then run this again. On Debian or Ubuntu: sudo apt install bubblewrap python3 git nodejs"
+      echo "uv: https://docs.astral.sh/uv/   Claude Code: https://claude.com/claude-code"
       exit 1
     fi
     ;;
@@ -97,7 +116,7 @@ leftokens: spend leftover usage on one ambitious piece of work.
   ./leftokens run <name> [--usd 5]    start one in the background (default $15 at list prices)
   ./leftokens status                  every run: alive or not, what it is doing, what it has spent
   ./leftokens watch                   the same, refreshed every 10 seconds
-  ./leftokens resume [<name>]         carry on a run that was interrupted (no name: all of them)
+  ./leftokens resume [<name>]         carry on a run that was interrupted (no name: all except ones you stopped)
   ./leftokens stop <name>             stop a run; its files are kept
   ./leftokens fix <name> [--usd 2]    experiment: give the maker extra to act on the critic's review
   ./leftokens autoresume on|off       carry on interrupted runs by itself, also after a reboot

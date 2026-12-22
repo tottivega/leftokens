@@ -1,0 +1,21 @@
+;; Turns the portable bytecode in the two boot files into C ("pbchunks"), so that Emscripten
+;; can compile it to real WebAssembly instead of having it interpreted.  scheme --script tools/chunk.ss <root/>
+(define root (car (command-line-arguments)))
+(define n 8)
+(define names (lambda (who fmt) (map (lambda (i) (format fmt who i)) (iota n))))
+(define convert
+  (lambda (who in index)
+    (pbchunk-convert-file in (format "~abuild/chunked/~a.boot" root who)
+      (map (lambda (f) (string-append root "build/chunked/" f)) (names who "chunk_~a~a.c"))
+      (names who "register_~a~a") index)))
+(define i1 (convert "petite" (string-append root "toolchain/em64/petite.boot") 0))
+(define i2 (convert "metacat" (string-append root "build/metacat.boot") i1))
+(with-output-to-file (string-append root "build/chunked/register.c")
+  (lambda ()
+    (let ((all (append (names "petite" "register_~a~a") (names "metacat" "register_~a~a"))))
+      (for-each (lambda (r) (printf "extern void ~a(void);\n" r)) all)
+      (printf "void register_chunks(void) {\n")
+      (for-each (lambda (r) (printf "  ~a();\n" r)) all)
+      (printf "}\n")))
+  'truncate)
+(printf "chunks: ~a ~a~n" i1 i2)

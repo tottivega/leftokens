@@ -4,6 +4,7 @@ With "fix", the amount is extra: the maker gets it to act on the critic's review
 Maker iterates toward the goal until 90% of the allotment is used; a fresh critic gets the last 10%."""
 import json, os, subprocess, sys, time, uuid
 from pathlib import Path
+from preflight import fill, PRICES
 R = Path(__file__).resolve().parent.parent
 name, model, allot = sys.argv[1], sys.argv[2], float(sys.argv[3]); fix = "fix" in sys.argv[4:]; resume = fix or "resume" in sys.argv[4:]
 ws = R/"runs"/name; ws.mkdir(parents=True, exist_ok=resume or bool(os.environ.get("LEFTOKENS_SEEDED")))
@@ -13,7 +14,7 @@ prev = json.loads(state.read_text()) if resume else {"spent": 0, "out": 0, "mins
 sid = prev["sid"]; t0 -= prev["mins"]*60
 extra = allot
 if fix: allot = prev.get("allot", allot) + extra  # the gauge then shows the run's whole allotment
-P = {"claude-fable-5-2": (8, 40, .2, 10, 16), "claude-opus-5-5": (4, 20, .2, 5, 8), "claude-opus-5-6": (4, 20, .2, 5, 8)}[model]
+P = PRICES[model]
 critic_share = max(allot*.1, min(.6, allot*.3))  # a tenth, but never so little that the critic cannot finish
 maker = allot - critic_share
 def price(u):
@@ -59,14 +60,8 @@ def turn(prompt, session, budget, first):
     p.wait(); real = est  # total_cost_usd is cumulative per session on --resume, so the stream is the source of truth
     turns.append({"phase": phase, "est": round(est, 2), "real": round(real, 2), "out": out, "end": res.get("subtype"), "steps": res.get("num_turns")})
     done += real; out_done += out; save(done, out_done); return res
-brief = (R/"briefs"/f"{name.split('@')[0]}.md").read_text()
-# Personal details stay out of the briefs: <<tokens>> are filled from the private me/ folder that rummage.py writes.
-ME = R.parent/"me"
-def _me(f, part=1): return (ME/f).read_text().split("\n\n", part)[part].strip() if (ME/f).exists() else ""
-fill = {"about-me": _me("about-me.md", 2).split("## What leftokens looked at")[0].strip(), "questions": _me("questions.md"), "name": "the person"}
-if (ME/"brief-values.json").exists(): fill.update(json.loads((ME/"brief-values.json").read_text()).get(name.split("@")[0], {}))
-for k, v in fill.items(): brief = brief.replace(f"<<{k}>>", v)
-if "<<" in brief: sys.exit(f"brief for {name} still has an unfilled <<token>>: fill me/brief-values.json")
+brief, problems = fill(name)
+if problems: sys.exit("\n".join(problems))
 CUT = ("You were cut off from outside: the session ended while you were working. It was nothing you did. Your files are as "
        "you left them, but background processes and the command in flight are gone. ${left:.2f} of your allotment is left. Carry on.")
 NEXT = ("You stopped with ${left:.2f} unspent. The commission runs until the allotment is used. Bring REPORT.md and LEDGER.md "

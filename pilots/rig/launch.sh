@@ -4,17 +4,19 @@
 cd "$(dirname "$0")/.." || exit 1
 n=$1
 shift
-brief="briefs/${n%%@*}.md"
-if [ ! -f "$brief" ]; then
-  echo "No brief called '${n%%@*}'. See: ./leftokens menu" >&2
-  exit 2
-fi
 for t in claude bwrap node uv python3 systemd-run; do
   if ! command -v "$t" >/dev/null; then
     echo "Missing: $t. Run ./leftokens doctor" >&2
     exit 2
   fi
 done
+if [ "$1" != resume ] && [ "$1" != fix ]; then
+  python3 rig/preflight.py "$n" "${MODEL:-claude-opus-5-6}" || exit 2
+fi
+if ! LEFTOKENS_WS="$(mktemp -d)" rig/bin/box 'true' 2>/dev/null; then
+  echo "The sandbox does not start on this machine, so nothing would work. Run ./leftokens doctor" >&2
+  exit 2
+fi
 u="leftokens-${n//@/-}"
 if systemctl --user is-active --quiet "$u"; then
   echo "$n is already running. See: ./leftokens status" >&2
