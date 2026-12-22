@@ -36,4 +36,4 @@ if [ -d "runs/$n/project" ]; then seed=(-E LEFTOKENS_SEEDED=1); fi
 systemd-run --user --quiet --collect --unit="$u" -p MemoryMax="${MEM:-3G}" -p OOMPolicy=continue -p MemorySwapMax=256M -p CPUQuota=200% \
   -p WorkingDirectory="$PWD" -p StandardOutput=append:"$PWD/logs/$n.unit.txt" -p StandardError=append:"$PWD/logs/$n.unit.txt" \
   -E PATH="$PATH" -E HOME="$HOME" "${seed[@]}" python3 rig/run.py "$n" "${MODEL:-claude-opus-5-6}" "${USD:-15}" "$@" || exit 1
-echo "Started $n with \$${USD:-15}. It runs in the background. Check on it with: ./leftokens status"
+echo "Started $n with \$$(printf '%g' "${USD:-15}"). It runs in the background. Check on it with: ./leftokens status"

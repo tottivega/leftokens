@@ -35,7 +35,8 @@ CAL = ["list_events", "list_calendars", "search_events"]
 def inventory():
     """Cheap facts a read-only model cannot get itself: which folders are projects, whose they are, when they went quiet."""
     rows = []; skip = [str(Path(e).expanduser()) for e in a.exclude]
-    roots = a.roots + [str(p) for p in Path("/mnt/c/Users").glob("*/dev")]
+    roots = list(a.roots)
+    if a.roots == [str(HOME)]: roots += [str(p) for p in Path("/mnt/c/Users").glob("*/dev")]  # WSL: projects kept on the Windows side
     for root in roots:
         try: gits = subprocess.run(["find", root, "-maxdepth", "4", "-name", ".git", "-not", "-path", "*/node_modules/*",
                                     "-not", "-path", "*/.*/*"], capture_output=True, text=True, timeout=120).stdout.split()

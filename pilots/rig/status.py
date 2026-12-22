@@ -45,8 +45,10 @@ def show():
             note = last_action(n)
             if quiet > 20: note = f"(quiet for {quiet:.0f} min) {note}"
         else:
-            state = "STOPPED"
-            note = f"interrupted {quiet:.0f} min ago. Carry on with: ./leftokens resume {n}"
+            by_hand = (f.parent/"stopped").exists()
+            state = "stopped" if by_hand else "STOPPED"
+            when = f"{quiet:.0f} min" if quiet < 120 else f"{quiet/60:.0f} h" if quiet < 2880 else f"{quiet/1440:.0f} days"
+            note = f"{'stopped by you' if by_hand else 'interrupted'} {when} ago. Carry on with: ./leftokens resume {n}"
         allot = s.get("allot") or 1
         tenths = min(10, int(10 * s["spent"] / allot))
         bar = "#" * tenths + "." * (10 - tenths)
