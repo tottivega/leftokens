@@ -85,6 +85,7 @@ Results appear in `pilots/runs/missing-tool/`: start with `REPORT.md`, then `CRI
 **Before you run it, know that:**
 
 - It spends real usage from your plan, up to the amount you set.
+- [SECURITY.md](SECURITY.md) says what the sandbox protects and what it does not. Read it first.
 - The model has internet access inside the sandbox. It is told not to post or contact anyone, and we have not seen it do so, but the sandbox does not enforce that.
 - Anthropic documents that a signed-in `claude -p` draws from your plan. Its terms do not say whether unattended, scheduled runs are allowed. Until that is clear, start runs yourself.
 

@@ -20,7 +20,7 @@ if systemctl --user is-active --quiet "$u"; then
   echo "$n is already running. See: ./leftokens status" >&2
   exit 2
 fi
-if [ "$1" = resume ]; then
+if [ "$1" = resume ] || [ "$1" = fix ]; then
   if [ ! -f "logs/$n/fuel.json" ]; then
     echo "Nothing to resume for $n." >&2
     exit 2

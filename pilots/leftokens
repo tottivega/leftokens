@@ -52,6 +52,10 @@ case "$cmd" in
       for n in $(unfinished); do "$0" resume "$n"; done
     fi
     ;;
+  fix)
+    need_name "Which finished run? See: ./leftokens status"
+    USD=${USD:-2} bash rig/launch.sh "$name" fix
+    ;;
   status) python3 rig/status.py ;;
   watch) python3 rig/status.py --watch ;;
   stop)
@@ -95,6 +99,7 @@ leftokens: spend leftover usage on one ambitious piece of work.
   ./leftokens watch                   the same, refreshed every 10 seconds
   ./leftokens resume [<name>]         carry on a run that was interrupted (no name: all of them)
   ./leftokens stop <name>             stop a run; its files are kept
+  ./leftokens fix <name> [--usd 2]    experiment: give the maker extra to act on the critic's review
   ./leftokens autoresume on|off       carry on interrupted runs by itself, also after a reboot
   ./leftokens about-me                let leftokens learn about you, with permission, for the personal commissions
   ./leftokens doctor                  check that everything it needs is installed

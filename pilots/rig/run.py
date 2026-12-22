@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Pilot runner v2: run.py <name> <model> <allotment usd> [resume]. Throwaway code, not the product.
+"""Pilot runner v2: run.py <name> <model> <allotment usd> [resume | fix]. Throwaway code, not the product.
+With "fix", the amount is extra: the maker gets it to act on the critic's review (an experiment, see DESIGN.md).
 Maker iterates toward the goal until 90% of the allotment is used; a fresh critic gets the last 10%."""
 import json, os, subprocess, sys, time, uuid
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
-name, model, allot = sys.argv[1], sys.argv[2], float(sys.argv[3]); resume = "resume" in sys.argv[4:]
+name, model, allot = sys.argv[1], sys.argv[2], float(sys.argv[3]); fix = "fix" in sys.argv[4:]; resume = fix or "resume" in sys.argv[4:]
 ws = R/"runs"/name; ws.mkdir(parents=True, exist_ok=resume or bool(os.environ.get("LEFTOKENS_SEEDED")))
 log = R/"logs"/name; log.mkdir(parents=True, exist_ok=resume)
 state = log/"fuel.json"; t0 = time.time()
 prev = json.loads(state.read_text()) if resume else {"spent": 0, "out": 0, "mins": 0, "sid": str(uuid.uuid4())}
 sid = prev["sid"]; t0 -= prev["mins"]*60
+extra = allot
+if fix: allot = prev.get("allot", allot) + extra  # the gauge then shows the run's whole allotment
 P = {"claude-fable-5-2": (8, 40, .2, 10, 16), "claude-opus-5-5": (4, 20, .2, 5, 8), "claude-opus-5-6": (4, 20, .2, 5, 8)}[model]
 maker = allot*.9
 def price(u):
@@ -68,6 +71,18 @@ CUT = ("You were cut off from outside: the session ended while you were working.
 NEXT = ("You stopped with ${left:.2f} unspent. The commission runs until the allotment is used. Bring REPORT.md and LEDGER.md "
         "up to date, then take the next most valuable step toward the same goal and carry on.")
 prompt, first = (CUT, False) if resume else ((R/"briefs"/"_common.md").read_text().format(allot=maker) + "\n\n" + brief, True)
+FIX = ("A separate reviewer has now examined your work. Its review is in CRITIC.md and the person will read it unedited, so do "
+       "not change that file. You have ${left:.2f} more. Read the review. For each finding, either fix it, or if you think the "
+       "reviewer is wrong, say why with evidence. Re-run your own checks afterwards. Then bring REPORT.md up to date and write "
+       "AFTER-REVIEW.md: each finding in one line, what you did about it, and how you checked. Nobody reviews this pass, so be "
+       "strictly truthful about what is fixed and what is not.")
+if fix:
+    if not (ws/"CRITIC.md").exists(): sys.exit("No CRITIC.md yet: the run has to finish its review first.")
+    before = done; phase = "fixing"; save(done, out_done)
+    turn(FIX.format(left=extra), sid, done + extra, False)
+    phase = "finished"; save(done, out_done)
+    sm = json.loads((log/"summary.json").read_text()); sm["after_review"] = {"spent": round(done - before, 2), "turns": turns}
+    sm["spent"] = round(done, 2); (log/"summary.json").write_text(json.dumps(sm, indent=1)); sys.exit(0)
 for i in range(30):
     left = maker - done
     if left < maker*.06: break

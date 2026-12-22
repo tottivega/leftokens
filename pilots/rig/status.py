@@ -37,7 +37,7 @@ def show():
         alive = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "leftokens-" + n.replace("@", "-")]).returncode == 0
         stream = f.parent/"stream.jsonl"
         quiet = (time.time() - stream.stat().st_mtime) / 60 if stream.exists() else 0
-        if (f.parent/"summary.json").exists():
+        if (f.parent/"summary.json").exists() and not alive:
             state = "finished"
             note = json.loads((f.parent/"summary.json").read_text()).get("critic", "")
         elif alive:
