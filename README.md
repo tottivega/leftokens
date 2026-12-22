@@ -30,7 +30,8 @@
 | 6 | The Missing Tool | A small tool people keep asking for that nobody has built |
 | 7 | The Proof | Published mathematical claims turned into machine-checked proofs |
 | 8 | The Restoration | Old software that no longer runs, running again |
-| 9 | The Second Look | An old published result, re-checked from scratch and pushed further |
+| 9 | The Restoration | Metacat, a 1999 analogy-making program, running its original code in a single offline web page | Critic: "impressive", though it says "lost" overstates it: the original can still be installed with effort. We opened it offline and it solved a demo problem |
+| The Second Look | An old published result, re-checked from scratch and pushed further |
 
 **For the model**
 
@@ -50,13 +51,17 @@ Each pilot ran alone on about $15 of usage at list prices, roughly an hour of wo
 | The Bug Whisperer | 38 old bug reports in one open source library, each with a script that reproduces it or shows it is already fixed | We re-ran all 38 scripts: 37 behaved as described, one lacked an install step |
 | Free time | The model chose to study sentences that count their own letters, and wrote a search that finds them | We recounted three by hand; the wider claims are unchecked |
 | The Missing Tool | A tool that gives an ebook the page numbers of its print edition, so you can cite from it | Critic: "solid". On our own test it placed 367 of 383 pages at exactly the right words; the ones we looked at among the other 16 were blank pages before a chapter |
-| The Second Look | A re-check of 1950s claims about von Neumann's middle-square random numbers | Critic: "solid", and it found a display bug the maker missed. We confirmed two of the main results with our own code |
+| The Second Look | A re-check of 1950s claims about von Neumann's middle-square random numbers | Critic: "solid", and it found a display bug the maker missed. Given $0.47 more, the maker fixed it. We confirmed two of the main results with our own code |
 
-Here is the top of what The Second Look left behind: a single web page, made by a model working alone for under two hours.
+Here is what The Restoration left behind: Metacat, a 1999 program from Douglas Hofstadter's research group that solves letter analogies, running its original code in a web page. Before, running it took an unmaintained window toolkit or an old virtual machine. The critic ran its own problems on the original and on this version and found no differences in 9,879 steps.
+
+![Metacat running in a browser: it has just worked through "abc changes to abd; what does xyz change to?" and answered xyd](docs/restoration.png)
+
+And the top of The Second Look's page:
 
 ![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
 
-Five more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
+Four more pilots are running. Any commission whose pilot disappoints gets cut from the menu.
 
 ## Try the pilot rig
 
