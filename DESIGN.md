@@ -60,3 +60,10 @@ Piloted: Gift, Bug Whisperer, Free time (2026-12-15). Each of the rest needs a p
 
 - **The run's search tools were not confined.** The rig allowed `Glob` and `Grep` by bare name, which let a run list and search files anywhere on disk, although `Read` was limited to the run folder. Found by testing a claim in SECURITY.md before publishing it. Fixed: only `Read(./**)` is allowed, and search follows it. We checked the logs of all ten pilot runs: none had searched or read outside its folder, apart from its own tool-output files. `rig/check.sh` now fails if the bare names return.
 - Lesson: every sentence in SECURITY.md needs a test behind it.
+
+## Experiment: the critic's findings go back to the maker (2026-12-22)
+
+Open question, not yet decided. After the critic has written its verdict, the maker gets a small extra amount to act on it (`./leftokens fix <name>`). CRITIC.md stays untouched and is still read unedited; the maker adds AFTER-REVIEW.md, one line per finding.
+
+- **The Second Look:** the critic had five findings, including 24 wrong numbers in a table. For $0.47 the maker fixed three, partly fixed one, and left one open and said so. We opened the page in a browser and the wrong number is gone. (The pass was cut short at $0.47 of $2 by a bug in the rig's budget flag, since fixed.)
+- A first reading: the pass is cheap next to the run (3% here) and turns "solid, with a bug" into "solid". The risk is that nobody reviews the fixes, so the maker must list what it did not do, and it did.
