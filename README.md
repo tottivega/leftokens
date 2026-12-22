@@ -29,10 +29,8 @@
 | 5 | The Bug Whisperer | Old bug reports in an open source project, reproduced and diagnosed, ready to hand to its maintainers |
 | 6 | The Missing Tool | A small tool people keep asking for that nobody has built |
 | 7 | The Proof | Published mathematical claims turned into machine-checked proofs |
-| 8 | The Shelf | The missing second half of a game its owner had not touched in five months: fifteen more nights and an ending, as ten patches | Critic: "solid". It showed that the report's headline balance claim came from a faulty experiment. We confirmed the patches apply cleanly to the owner's current code |
-| The Restoration | Old software that no longer runs, running again |
-| 9 | The Restoration | Metacat, a 1999 analogy-making program, running its original code in a single offline web page | Critic: "impressive", though it says "lost" overstates it: the original can still be installed with effort. We opened it offline and it solved a demo problem |
-| The Second Look | An old published result, re-checked from scratch and pushed further |
+| 8 | The Restoration | Old software that no longer runs, running again |
+| 9 | The Second Look | An old published result, re-checked from scratch and pushed further |
 
 **For the model**
 
@@ -44,7 +42,7 @@
 
 ## What the pilots have produced so far
 
-Each pilot ran alone on about $15 of usage at list prices, roughly an hour of work.
+Each pilot ran alone on about $15 of usage at list prices, which bought one to two and a half hours of work.
 
 | Commission | What it made | Review |
 |---|---|---|
@@ -53,6 +51,8 @@ Each pilot ran alone on about $15 of usage at list prices, roughly an hour of wo
 | Free time | The model chose to study sentences that count their own letters, and wrote a search that finds them | We recounted three by hand; the wider claims are unchecked |
 | The Missing Tool | A tool that gives an ebook the page numbers of its print edition, so you can cite from it | Critic: "solid". On our own test it placed 367 of 383 pages at exactly the right words; the ones we looked at among the other 16 were blank pages before a chapter |
 | The Second Look | A re-check of 1950s claims about von Neumann's middle-square random numbers | Critic: "solid", and it found a display bug the maker missed. Given $0.47 more, the maker fixed it. We confirmed two of the main results with our own code |
+| The Restoration | Metacat, a 1999 analogy-making program, running its original code in a single offline web page | Critic: "impressive", though it says "lost" overstates it: the original can still be installed with effort. We opened it offline and it solved a demo problem |
+| The Shelf | The missing second half of a game its owner had not touched in five months: fifteen more nights and an ending, as ten patches | Critic: "solid". It showed that the report's headline balance claim came from a faulty experiment. We confirmed the patches apply cleanly to the owner's current code |
 
 Here is what The Restoration left behind: Metacat, a 1999 program from Douglas Hofstadter's research group that solves letter analogies, running its original code in a web page. Before, running it took an unmaintained window toolkit or an old virtual machine. The critic ran its own problems on the original and on this version and found no differences in 9,879 steps.
 
