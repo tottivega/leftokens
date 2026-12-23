@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rosace</title>
+<meta name="description" content="A rose window that is the sound you are hearing.">
+<style>
+html,body{margin:0;height:100%;background:#05050b;overflow:hidden;color:#e9dcc0;
+  font-family:"Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,"Book Antiqua",Georgia,serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#over{pointer-events:none}
+#say{position:fixed;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;pointer-events:none;
+  font-size:clamp(16px,1.35vw + 9px,20px);line-height:1.4;padding:0 128px;opacity:0;transition:opacity 1.1s;text-wrap:balance;
+  text-shadow:0 0 14px #05050b,0 0 5px #05050b}
+#say.on{opacity:.94}
+button{all:unset;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));padding:10px 14px;cursor:pointer;
+  font-size:16px;font-style:italic;color:#e9dcc0;opacity:0;visibility:hidden;transition:opacity 1.2s;pointer-events:none;text-shadow:0 0 8px #05050b}
+button.on{visibility:visible;opacity:.66;pointer-events:auto}
+button.on:hover{opacity:1}
+button:focus-visible{outline:1px solid #e9dcc0;outline-offset:-4px;opacity:1}
+@media (orientation:landscape) and (min-width:600px){#say{font-size:clamp(14px,1.5vw,20px)} #say.on~#name{opacity:0;visibility:hidden;pointer-events:none}}
+@media (orientation:portrait),(max-width:599px){#say{padding:0 7vw;bottom:calc(66px + env(safe-area-inset-bottom))}}
+#say button{visibility:visible;position:static;display:inline-block;padding:2px 2px;margin:0 9px;font-size:inherit;opacity:1;pointer-events:auto;border-bottom:1px solid #e9dcc066;transition:none}
+#say.on button:hover{border-color:#e9dcc0}
+#say:not(.on) button{pointer-events:none;visibility:hidden}
+#name{transition:opacity .5s;left:50%;transform:translateX(-50%)}
+#type{all:unset;position:fixed;box-sizing:border-box;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--kb,0px));left:50%;transform:translateX(-50%);width:min(44vw,300px);
+  padding:8px 6px;text-align:center;font-size:20px;color:#fff3d6;border-bottom:1px solid #e9dcc088;user-select:text;-webkit-user-select:text;display:none;text-shadow:0 0 8px #05050b}
+.mine #type{display:block}.mine #name{display:none}
+.mine #say{bottom:calc(66px + env(safe-area-inset-bottom) + var(--kb,0px))}
+@media (max-width:420px){button{padding:10px 8px}}
+#slow{left:max(10px,env(safe-area-inset-left))}
+#hush{right:max(10px,env(safe-area-inset-right))}
+@media (max-width:420px){#type{left:112px;right:76px;width:auto;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="view" role="img" aria-label="A stained glass rose window, drawn by the sound wave of the music that is playing"></canvas>
+<canvas id="over" aria-hidden="true"></canvas>
+<div id="say" aria-live="polite"></div>
+<button id="slow">slow it down</button>
+<button id="name">your name</button>
+<input id="type" aria-label="Your name" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+<button id="hush">silence</button>
+<script>
+'use strict';
+/* ---------- 1. THE PIECE ----------------------------------------------------
+   Every note is a circle: the left channel carries its cosine, the right its sine.
+   A note may spin either way; the ear does not mind, the eye does.
+   A chord whose whole-number ratios are all +-c modulo m closes into an m-fold window. */
+const TAU = Math.PI * 2;
+const PULSE = 0.262;                                     // seconds per pulse
+const RATIO = [[1,1],[16,15],[9,8],[6,5],[5,4],[4,3],[45,32],[3,2],[8,5],[5,3],[9,5],[15,8]];
+const NAMES = {C:0,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11};
+const ROOTS = {C:1,Db:16/15,D:9/8,Eb:6/5,E:5/4,F:4/3,G:3/2,Ab:8/5,A:5/3,Bb:9/5,B:15/8};
+const C1 = 32.703;
+
+// root, octave of the root, symmetry, voices as [semitones above root, octaves above root], pulses, melody, hue key
+// melody: "note+octave:pulses", r = rest
+const SCORE = [
+  // the first strain
+  ['C', 0,11,[[0,1],[11,2],[2,3],[4,4],[7,4]],            22,'r:9 E5:9 D5:2 C5:2', 0, 0.5, '+++-+'],
+  ['A', 0, 7,[[0,0],[10,0],[3,1],[7,2],[0,3]],            14,'A4:8 C5:2 D5:4', 0, 0.5, '++-+-'],
+  ['F', 1, 7,[[0,0],[11,0],[4,1],[2,2],[7,2]],            14,'G4:4 A4:2 C5:8', 1, 0.8, '++++-'],
+  ['G', 1, 5,[[0,0],[7,0],[2,1],[9,1],[0,2],[7,2]],       15,'D5:9 C5:2 G4:4', 1, 0.65, '+-+++-'],
+  ['C', 0,13,[[4,1],[0,2],[2,3],[9,3]],                   13,'A4:8 B4:2 C5:3', 0, 0.5, '++-+'],
+  ['F', 0, 4,[[0,0],[7,1],[4,2],[2,3],[11,3]],            16,'E5:11 D5:2 C5:3', 1, [.45,-.7,-.62,-.53,-.47]],
+  ['D', 1, 7,[[3,0],[7,1],[0,2],[10,2],[3,3]],            14,'C5:4 D5:2 F5:8', 2, 0.5, '+---+'],
+  ['G', 0, 7,[[7,0],[0,1],[4,2],[9,2],[2,3]],             14,'D5:8 C5:2 B4:4', 2, 0.8, '+-++-'],
+  // the second strain, a third away
+  ['Ab',0, 7,[[0,0],[11,0],[4,1],[2,2],[7,2],[0,3]],      14,'C5:3 Bb4:2 G5:9', 3, 0.8, '+----+'],
+  ['Eb',0,11,[[0,1],[11,2],[2,3],[4,4],[7,4]],            11,'G5:6 F5:2 Eb5:3', 3, 0.5, '+++-+'],
+  ['F', 0, 7,[[0,0],[10,0],[3,1],[7,2],[0,3]],            14,'Bb4:5 C5:2 Eb5:7', 4, 0.65, '++-+-'],
+  ['Bb',0, 5,[[0,0],[7,0],[2,1],[9,1],[0,2],[7,2]],       15,'G5:6 F5:2 C5:7', 4, 0.65, '+-+--+'],
+  ['G', 0, 7,[[0,0],[10,0],[3,1],[7,2],[0,3]],            14,'F5:8 D5:2 Bb4:4', 3, 0.5, '+++-+'],
+  ['Eb',0,13,[[7,0],[4,2],[0,3],[2,4]],                   13,'G4:3 Bb4:2 F5:8', 3, 0.8, '++-+'],
+  ['Ab',0, 4,[[0,0],[7,1],[4,2],[2,3],[11,3]],            16,'G5:8 F5:2 Eb5:2 Bb4:4', 4, [.45,.7,.62,.53,-.47]],
+  ['G', 1, 5,[[0,0],[7,0],[2,1],[9,1],[0,2]],             15,'D5:10 A4:2 B4:3', 2, 0.35, '+--++'],
+  // the plain figures: one note, then the intervals, each smaller than the last
+  ['C', 2, 1,[[0,0]],                                     10,'', 5, 1.6, '+'],
+  ['C', 2, 3,[[0,0],[0,1]],                                9,'', 5, 1.6, '++'],
+  ['C', 2, 5,[[0,0],[7,0]],                               10,'', 5, 1.6, '++'],
+  ['C', 2, 7,[[7,0],[0,1]],                                7,'', 5, 1.6, '++'],
+  ['C', 2, 9,[[0,1],[4,1]],                                9,'', 5, 1.6, '++'],
+  ['E', 3,11,[[0,0],[3,0]],                               11,'', 5, 1.6, '++'],
+  // home, by a longer road
+  ['F', 1, 7,[[0,0],[11,0],[4,1],[2,2],[7,2]],            14,'r:2 G4:2 A4:2 C5:8', 1, 0.8, '++++-'],
+  ['C', 0,13,[[4,1],[0,2],[2,3],[9,3]],                   13,'D5:2 A4:8 G4:3', 0, 0.5, '++-+'],
+  ['D', 1, 7,[[3,0],[7,1],[0,2],[10,2],[3,3]],            14,'C5:6 E5:2 F5:6', 2, 0.65, '+---+'],
+  ['A', 0, 7,[[7,0],[0,1],[10,1],[3,2]],                  14,'E5:9 D5:2 B4:3', 0, 0.65, '++-+'],
+  ['F', 0, 4,[[0,0],[7,1],[4,2],[2,3],[11,3]],            16,'C5:2 D5:2 E5:12', 1, [.7,.7,.62,-.53,-.47]],
+  ['G', 0, 7,[[7,0],[0,1],[4,2],[9,2],[2,3]],             14,'G5:8 E5:2 D5:4', 2, 0.8, '+-++-'],
+  ['C', 0,13,[[7,0],[4,2],[0,3],[2,4]],                   13,'D5:9 C5:4', 0, 0.8, '+-+-'],
+  ['F', 1, 7,[[0,0],[11,0],[4,1],[2,2],[7,2]],            14,'C5:8 A4:2 G4:4', 1, 0.8, '++++-'],
+  ['G', 1, 5,[[0,0],[7,0],[2,1],[9,1],[0,2],[7,2]],       15,'G4:3 A4:2 D5:10', 1, 0.65, '+-+++-'],
+  ['C', 0, 7,[[7,0],[0,1],[11,1],[4,2],[2,3],[7,3]],      28,'D5:2 C5:4 G4:22', 0, 0.35, '+----+'],
+];
+
+const NOTE = ['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+// how strongly each chord is played
+const TOUCH = [.80,.85,.9,.95,.95,1,1.05,.95, .85,.95,1,1,.95,1,1.1,.85, .7,.75,.8,.8,.85,.85, .85,.95,1,.95,1.15,1.15,1,.9,.85,.8];
+// how each chord is broken up: a arch, b sparse, c over a pedal, d falling, e full, with the octave
+const WAY = 'bbaacacdcacadcad......baabeecadb';
+// and how much it takes its time
+const EASE = [1.10,1.05,1.02,1,1,.99,.98,1.02, 1,.99,.99,.98,1,1,1.02,1.12, 1.15,1.1,1.05,1.05,1.08,1.16, 1.06,1.02,1,.99,.98,.98,1,1.03,1.08,1.22];
+// chords so rich already that they are played plainer: no bells on top, softer overtones
+const CALM = [8, 11, 25];
+const gcd = (a,b) => b ? gcd(b, a % b) : a;
+const mod = (a,m) => ((a % m) + m) % m;
+
+// Work out one chord: whole numbers, directions, unit, and which other notes would fit the window.
+function build(row, i) {
+  const [root, oct, m, vs, pulses, mel, key, slope, flips = ''] = row;
+  const f0 = C1 * ROOTS[root] * 2 ** oct;
+  const ratio = p => (p === 9 && m === 5) ? [27,16] : RATIO[p];
+  const D = vs.reduce((d, v) => { const q = ratio(v[0])[1]; return d * q / gcd(d, q); }, 1);
+  const num = (p, o) => ratio(p)[0] * D / ratio(p)[1] * 2 ** o;
+  const ns = vs.map(v => num(v[0], v[1]));
+  const g = ns.reduce(gcd);
+  const unit = f0 / D * g;                               // the chord's common fundamental, Hz
+  const c = mod(ns[0] / g, m);
+  const sign = n => { const r = mod(n, m); return m < 2 ? 1 : r === c ? 1 : r === mod(-c, m) ? -1 : 0; };
+  const voices = ns.map((n, i) => ({ n: n / g, f: unit * n / g, s: sign(n / g) || 1, q: flips[i] === '-' || slope[i] < 0 ? Math.PI : 0, a: slope.length ? Math.abs(slope[i]) : Math.pow(110 / Math.max(unit * n / g, 60), slope), name: NOTE[mod(NAMES[root] + vs[i][0], 12)] }));
+  let peak = 0;                                          // every window is let out to the same size
+  for (let j = 0; j < 1500; j++) { let x = 0, y = 0; for (const o of voices) { const p = TAU * j / 1500 * o.n * o.s + o.q; x += o.a * Math.cos(p); y += o.a * Math.sin(p); } peak = Math.max(peak, x * x + y * y); }
+  for (const o of voices) o.a /= Math.sqrt(peak);
+  // every chord tone, in any octave, that keeps the symmetry: the figuration uses only these
+  const fits = [], pcs = [...new Set(vs.map(v => v[0]))];
+  for (const p of [...pcs, ...(pcs.includes(4) ? [2, 7, 9, 11] : [2, 5, 10])]) for (let o = 0; o < 7; o++) {
+    if (!pcs.includes(p) && fits.length > 3) break;      // a chord with few fitting notes may borrow a neighbour
+    const n = num(p, o) / g, f = unit * n;
+    if (f > 190 && f < 1250 && Number.isInteger(n) && sign(n) && !fits.some(z => z.n === n)) fits.push({ n, f, s: sign(n), q: (voices.find(v => v.n === n) || { q: 0 }).q });
+  }
+  fits.sort((a, b) => a.f - b.f);
+  const high = []; for (const p of pcs) for (let o = 2; o < 9; o++) { const n = num(p, o) / g, f = unit * n; if (f > 1200 && f < 2700 && Number.isInteger(n) && sign(n)) high.push({ n, f, s: sign(n), q: 0 }); }
+  return { i, root, rootPc: NAMES[root], f0, m, c, unit, sign, voices, fits, high, pulses, P: PULSE * EASE[i], dur: pulses * PULSE * EASE[i], touch: TOUCH[i], way: WAY[i], mel, key, pcs, ratio };
+}
+const CHORDS = SCORE.map(build);
+let _t = 0; for (const c of CHORDS) { c.t = _t; _t += c.dur; }
+const LENGTH = _t;
+const chordAt = p => { p = mod(p, LENGTH); let k = CHORDS.length - 1; while (k && CHORDS[k].t > p) k--; return CHORDS[k]; };
+
+/* Anybody's window. Every letter of a name becomes a note, out of those that fit one window. */
+const PANES = [];
+for (const [odd, base, root] of [[[1, 3, 5, 9, 15, 27, 45], 1, 'C'], [[5, 3, 15, 9, 45], 5, 'E'], [[1, 3, 9, 27], 1, 'C'], [[3, 9, 15, 27, 45, 5], 3, 'G']]) for (const m of [7, 5, 11, 13, 4]) for (let c = 1; c <= m / 2; c++) {
+  if (gcd(c, m) > 1) continue; const pool = [], unit = C1 / 4;
+  for (const o of odd) for (let k = 0; k < 8; k++) { const n = o * 2 ** k, r = mod(n, m); if (n * unit > 64 && n * unit < 1300 && (r === c || r === m - c)) pool.push(n); }
+  pool.sort((x, y) => x - y); if (pool.filter(n => n * unit < 800).length >= 5 && pool[0] * unit < 135 && pool.some(n => 2 ** Math.round(Math.log2(n / base)) === n / base)) PANES.push({ m, c, pool, unit, root });
+}
+const letters = t => [...t.normalize('NFD').toLowerCase()].filter(c => /[\p{L}\p{N}]/u.test(c)).map(c => c >= 'a' && c <= 'z' ? c.charCodeAt(0) - 97 : c.codePointAt(0) % 26);
+function nameChord(text) {
+  const L = letters(text).slice(0, 24); if (!L.length) return null;
+  const h0 = L[0], { m, c, pool, unit, root } = PANES[h0 * 5 % PANES.length];                 // the first letter chooses the kind of window
+  const sign = n => { const q = mod(n, m); return q === c ? 1 : q === mod(-c, m) ? -1 : 0; };
+  const low = pool.filter(n => n * unit < 800), up = pool.filter(n => n * unit > 190), got = new Map(), tune = [];
+  L.forEach((l, i) => {                                  // each new letter brings a new note, while there are any; after that they grow
+    let k = i ? (l * 3 + i) % low.length : l % 2, t = 0; while (got.has(low[k]) && t++ < low.length) k = (k + 1) % low.length;
+    const g = got.get(low[k]) || { a: 0, q: 0 }; got.set(low[k], { a: g.a + 1, q: g.q + (l - 12.5) / 26 * 1.1 }); tune.push(up[(l * 3 + i) % up.length]); });
+  const ns = [...got.keys()].sort((a, b) => a - b).slice(0, 7), pc = n => mod(Math.round(12 * Math.log2(n)), 12);
+  let best = null;                                       // turn notes half way round (silently) until the window opens widest
+  const amp = ns.map(n => Math.pow(110 / Math.max(unit * n, 60), .55) * (.75 + .25 * got.get(n).a));
+  const cost = v => { let pk = 0, sq = 0; for (let j = 0; j < 360; j++) { let x = 0, y = 0; for (const o of v) { const p = TAU * j / 360 / m * 7 * o.n * o.s + o.q; x += o.a * Math.cos(p); y += o.a * Math.sin(p); } pk = Math.max(pk, x * x + y * y); sq += x * x + y * y; } return pk / sq; };
+  for (let f = 0; f < 1 << (ns.length - 1); f++) { const v = ns.map((n, i) => ({ n, f: unit * n, s: sign(n), q: got.get(n).q + (i && f >> (i - 1) & 1 ? Math.PI : 0), a: amp[i], name: NOTE[pc(n)] })), k = cost(v); if (!best || k < best.k) best = { k, v }; }
+  const voices = best.v; let peak = 0;
+  for (let j = 0; j < 1500; j++) { let x = 0, y = 0; for (const o of voices) { const p = TAU * j / 1500 * o.n * o.s + o.q; x += o.a * Math.cos(p); y += o.a * Math.sin(p); } peak = Math.max(peak, x * x + y * y); }
+  for (const o of voices) o.a /= Math.sqrt(peak);
+  const fit = n => ({ n, f: unit * n, s: sign(n), q: (voices.find(v => v.n === n) || { q: 0 }).q });
+  const pulses = Math.max(m, Math.ceil(L.length * 2 / m) * m), fits = pool.filter(n => n * unit > 190).map(fit);
+  return { i: -1, own: text, root, rootPc: NAMES[root], f0: unit, m, c, unit, sign, voices, fits, high: [], pulses, P: PULSE * 1.05, dur: pulses * PULSE * 1.05, touch: 1, way: 'b',
+    mel: '', tune: tune.map(fit), key: h0 % 5, pcs: [...new Set(ns.map(n => mod(pc(n) - NAMES[root], 12)))], ratio: p => p === 9 && root === 'C' ? [27, 16] : RATIO[p] };
+}
+
+// frequency of a named melody note, tuned to the chord beneath it
+function tuned(ch, pc, oct) {
+  const iv = mod(pc - ch.rootPc, 12), r = ch.ratio(iv);
+  const base = C1 * ROOTS[ch.root] * r[0] / r[1];
+  const want = C1 * 2 ** (oct - 1 + pc / 12);
+  return base * 2 ** Math.round(Math.log2(want / base));
+}
+
+// The melody leans on notes that fit the window. The short passing notes do not: they crack it, and it heals.
+function sung(ch, pc, oct) {
+  const want = C1 * 2 ** (oct - 1 + pc / 12); let best = null;
+  if (ch.m > 2) for (let n = Math.floor(want / ch.unit * .985); n <= want / ch.unit * 1.015; n++) {
+    const s = ch.sign(n), cents = Math.abs(1200 * Math.log2(n * ch.unit / want)); let q = n; for (const p of [2, 3, 5]) while (q % p === 0) q /= p;
+    if (s && cents < 24 && q === 1 && (!best || cents < best.c)) best = { f: n * ch.unit, s, c: cents, q: (ch.voices.find(v => v.n === n) || { q: 0 }).q, fit: 1 };
+  }
+  return best || { f: tuned(ch, pc, oct), s: 1, q: 0, fit: 0 };
+}
+
+/* ---------- 2. THE SOUND ----------------------------------------------------
+   Plain addition of turning points. What comes out is both the audio and the drawing. */
+// three passes, then round again: as written; nearly bare, with an echo; and full
+const NIGHT = [{ a: 'a', b: 'b', c: 'c', d: 'd', e: 'e' }, { a: 'b', b: 'b', c: 'b', d: 'b', e: 'c' }, { a: 'c', b: 'a', c: 'e', d: 'd', e: 'e' }];
+const BLOCK = 32;
+class Engine {
+  constructor(sr) {
+    this.sr = sr; this.T = 0; this.pos = 0; this.speed = 1; this.want = 1;
+    this.parts = []; this.verse = 0; this.next = -1; this.queue = [];
+    this.hush = 0;                                       // while a visitor plays, the melody gives way
+    this.size = 1 << Math.ceil(Math.log2(sr * 3)); this.ring = new Float32Array(this.size * 2); this.n = 0;
+    this.chord = CHORDS[0]; this.own = null; this.ownAt = 0; this.send = .17; this.loud = 1; this.route = [];             // route: chords to visit before going on
+    // reverberation: the same eight delays for both channels, so circles stay circles
+    const L = [1123,1361,1693,1987,2339,2683,3109,3571].map(x => Math.round(x * sr / 48000));
+    this.lines = L.map(n => ({ b: new Float32Array(n * 2), n, i: 0, x: 0, y: 0, g: 10 ** (-3 * n / sr / 2.6) }));
+    this.dif = [229, 613].map(x => { const n = Math.round(x * sr / 48000); return { b: new Float32Array(n * 2), n, i: 0 }; });
+    this.damp = Math.exp(-TAU * 4200 / sr);
+  }
+  // f: Hz, s: direction, m: symmetry to respect in the overtones
+  note(kind, f, s, a, m, at, hold, q) {
+    const K = [[1, 1]];
+    if (kind === 'pad') { if (m > 2) for (const [k, g] of [[m - 1, .05], [m + 1, .03]]) if (f * k < 2600) K.push([k, g * Math.min(1, 6 / k)]); }
+    else if (kind === 'pluck') {
+      if (m > 2) for (const [k, g] of [[m - 1, .30], [m + 1, .20], [2 * m - 1, .10], [2 * m + 1, .06]]) if (f * k < 7000) K.push([k, g * (CALM.includes(this.chord.i) ? .5 : 1.5) * Math.min(1, 5 / k) * (f > 700 ? .6 : 1)]);
+    } else if (m > 2) { for (const [k, g] of [[m - 1, .07], [m + 1, .05]]) if (f * k < 5200) K.push([k, g * Math.min(1, 4 / k)]); }
+    else K.push([2, .14], [3, .07]);
+    for (const [k, g] of K) {
+      const r = m > 2 ? mod(k, m) : 1;
+      const dir = r === 1 ? s : -s;
+      this.parts.push({ w: TAU * f * k * dir, a: a * g, k, kind, at, end: at + (hold || 0), f,
+        d: kind === 'pluck' ? .8 * Math.pow(330 / f, .35) / Math.pow(k, .55) : 0, e: 0, q: q || 0 });
+    }
+  }
+  // a change of pedal: old notes that fit the new window ring on, the others are gently stopped
+  pedal(ch, T0) {
+    for (const p of this.parts) { if (p.cut !== undefined || p.at >= T0 - .02) continue;
+      const n = Math.abs(p.w) / TAU / ch.unit, k = Math.round(n); if (Math.abs(n - k) > .004 || ch.sign(k) !== Math.sign(p.w)) p.cut = T0; }
+  }
+  // a visitor's note: a string plucked again gives up its old sound, and the more is ringing the lighter the touch
+  strike(o) {
+    let ringing = 0; const at = this.T + .002; this.hush = 3.2;
+    for (const p of this.parts) if (p.hand && p.cut === undefined) { if (Math.abs(p.f - o.f) < .01) { p.cut = at; p.again = 1; } else if (p.k === 1) ringing += p.e; }
+    const from = this.parts.length; this.note('pluck', o.f, o.s, .21 * Math.pow(330 / o.f, .25) * Math.max(.3, 1 - 1.3 * ringing), this.chord.m, at, 0, o.q);
+    for (let i = from; i < this.parts.length; i++) this.parts[i].hand = 1;
+  }
+  env(p, T) { const v = this.shape(p, T); return p.cut !== undefined && T > p.cut ? v * Math.exp(-((T - p.cut) ** 2) / (p.again ? .0006 + .018 * (T - p.cut) : .02 + .13 * (T - p.cut))) : v; }
+  shape(p, t) {
+    t -= p.at; if (t <= 0) return 0;
+    if (p.kind === 'pluck') return p.a * (t < .007 ? .5 - .5 * Math.cos(Math.PI * t / .007) : 1) * Math.exp(-t / p.d);
+    const pad = p.kind === 'pad', A = pad ? .34 : .07, R = pad ? .55 : .20, h = p.end - p.at;
+    let v = t < A ? .5 - .5 * Math.cos(Math.PI * t / A) : 1;
+    v *= pad ? .72 + .28 * Math.exp(-t / 2.2) : .62 + .38 * Math.exp(-t / .7);
+    if (pad) v *= 1 + .15 * Math.sin(TAU * (.12 + (p.f * .37 % 1) * .2) * t);                 // each voice swells in its own time
+    if (t > h) { const u = (t - h) / R; if (u >= 1) return 0; v *= .5 + .5 * Math.cos(Math.PI * u); }
+    return p.a * v;
+  }
+  phase(p, T) {
+    let ph = p.w * T + p.q;
+    if (p.kind === 'voice') { const t = T - p.at; if (t > .25) ph += Math.sign(p.w) * p.k * .045 * Math.min(1, (t - .25) / .8) * Math.sin(TAU * 4.7 * t) * p.f / 440; }
+    return ph;
+  }
+  enter(ch) {                                            // a new chord: write out its bar
+    const T0 = this.T + (ch.t - this.pos) + .012, P = ch.P, v = this.verse;
+    this.chord = ch; this.pedal(ch, T0);
+    const plain = ch.key === 5, q = this.queue;
+    ch.voices.forEach((o, i) => {
+      const a = o.a * .53 * (.7 + .3 * ch.touch);
+      const roll = plain ? i * P : i * .035;
+      this.note('pad', o.f, o.s || 1, a, ch.m, T0 + roll, ch.dur - roll - .12, o.q);
+      this.note('pluck', o.f, o.s || 1, a * (plain ? .26 : .22), ch.m, T0 + roll, 0, o.q);
+    });
+    if (plain) return;
+    // figuration: each group of m pulses is one arch, up and over
+    const F = ch.fits, m = ch.m, N = F.length, way = NIGHT[v % 3][ch.way];
+    if (N > 1) for (let j = 0; j < ch.pulses; j++) {
+      if (ch.i === 0 && j < 6 && v === 0) continue;
+      if (ch.i === 31 && j > 13) break;
+      const strong = j % m === 0 || (m === 7 ? j % 7 === 2 || j % 7 === 4 : m === 5 ? j % 5 === 3 : j % m % 3 === 0 && j % m < m - 1);
+      if (way === 'b' && !strong) continue;
+      const u = (j % m) / m, arch = way === 'd' ? 1 - u : 1 - Math.abs(2 * u - 1);
+      let k = Math.round(arch * (N - 1)); if (way === 'c' && j % 2) k = 0;
+      if (j && k === this._k) k = k ? k - 1 : 1; this._k = k;
+      const o = F[k], acc = j % m === 0 ? 1.25 : strong ? 1.05 : .70, hand = Math.sin(j * 12.9 + ch.pulses * 7.7 + v) * .5;    // a hand, not a clock
+      const at = T0 + j * P + (j ? hand * .007 : 0), loud = ch.touch * acc * (1 + hand * .24);
+      if (ch.high.length && !CALM.includes(ch.i) && (j % m === 0 || (strong && way !== 'b' && way !== 'c'))) {                          // a small bell on top
+        const h = ch.high[(ch.i * 5 + j * 3 + v) % ch.high.length]; this.note('pluck', h.f, h.s, (j % m ? .034 : .060) * loud * Math.pow(1500 / h.f, .5), m, at); }
+      this.note('pluck', o.f, o.s, .076 * loud * Math.pow(330 / o.f, .3), m, at, 0, o.q);
+      if (way === 'e' && strong) { const h = F.find(z => Math.abs(z.f / o.f - 2) < .01) || F[N - 1 - k]; this.note('pluck', h.f, h.s, .045 * loud, m, at + .02, 0, h.q); }
+      if (j === m && ch.pulses >= 2 * m) { const h = ch.voices[ch.voices[1].f < 135 ? 1 : 0]; this.note('pluck', h.f, h.s, h.a * .16 * ch.touch, m, at, 0, h.q); }
+    }
+    if (ch.tune) { ch.tune.forEach((o, i) => this.note('pluck', o.f, o.s, .20 * Math.pow(330 / o.f, .25) * (i ? 1 : 1.15), m, T0 + i * 2 * P, 0, o.q)); return; }
+    // melody
+    let j = 0; if (ch.mel) for (const tok of ch.mel.split(' ')) {
+      const [nm, len] = tok.split(':'), L = +len;
+      if (nm !== 'r') {
+        const oct = +nm.slice(-1), pc = NAMES[nm.slice(0, -1)];
+        const o = sung(ch, pc, oct); q.push({ t: T0 + j * P, ...o, a: .125 * ch.touch * Math.pow(500 / o.f, .25), m: ch.m, hold: L * P - .10 });
+        if (v % 3 === 1 && o.fit && L > 3) for (const [d, g] of [[3, .075], [6, .04]]) if (d < L + 2) this.note('pluck', o.f, o.s, g, ch.m, T0 + (j + d) * P, 0, o.q);
+        if (L > 3 && o.fit && (v || (ch.i > 7 && ch.i < 16) || ch.i > 25)) {      // a second voice below, only where it fits
+          const h = ch.fits.filter(z => { const d = 12 * Math.log2(o.f / z.f); return d > 2.6 && d < 12.5; }).pop();
+          if (h) q.push({ t: T0 + j * P + .03, ...h, fit: 1, a: .07 * ch.touch, m: ch.m, hold: L * P - .10 });
+        }
+      }
+      j += L;
+    }
+  }
+  // sound a chord of the visitor's own, bar after bar, until told otherwise
+  mine(ch, touched) {
+    this.still(); this.pedal(ch, this.T + .004); this.own = ch; this.chord = ch; ch.way = 'a';
+    for (const o of ch.voices) this.note('pad', o.f, o.s, o.a * .53, ch.m, this.T + .004, 1.5, o.q);
+    if (touched) this.note('pluck', touched.f, touched.s, .30 * Math.pow(330 / touched.f, .25), ch.m, this.T + .002, 0, touched.q);
+    this.ownAt = this.pos + 1.5;
+  }
+  still() {
+    this.queue = []; for (const p of this.parts) if (p.kind !== 'pluck' && p.end > this.T) p.end = Math.max(this.T, p.at);
+    this.parts = this.parts.filter(p => p.at <= this.T);
+  }
+  seek(i) {                                              // go to chord i, letting what sounds die away
+    this.own = null; this.route = []; this.still(); this.pos = CHORDS[i].t; this.next = i;
+  }
+  // render count samples (a multiple of BLOCK) into L, R (audio) and the ring (drawing)
+  run(count, L, R) {
+    const sr = this.sr, ring = this.ring, mask = this.size - 1;
+    if (this.next < 0) this.next = 0;
+    for (let o = 0; o < count; o += BLOCK) {
+      this.speed += (this.want - this.speed) * (1 - Math.exp(-BLOCK / sr / (this.want < 1 ? .42 : .26)));
+      if (this.want === 1 && this.speed > .9995) this.speed = 1;
+      const dt = this.speed / sr, T1 = this.T + BLOCK * dt;
+      if (this.own) { if (this.pos + BLOCK * dt >= this.ownAt) { this.own.t = this.ownAt; this.own.way = this.own.way === 'b' ? 'a' : 'b'; this.enter(this.own); this.ownAt += this.own.dur; } }
+      else if (this.pos + BLOCK * dt >= (this.next < CHORDS.length ? CHORDS[this.next].t : LENGTH)) {
+        if (this.next >= CHORDS.length) { this.next = 0; this.pos -= LENGTH; if (!this.route.length) this.verse++; }
+        if (this.route.length) { this.next = this.route.shift(); this.pos = CHORDS[this.next].t; }
+        this.enter(CHORDS[this.next++]);
+      }
+      while (this.queue.length && this.queue[0].t < T1) {
+        const q = this.queue.shift(); if (this.hush <= 0) this.note('voice', q.f, q.s, q.a, q.fit ? q.m : 0, q.t, q.hold, q.q); }
+      this.hush -= BLOCK * dt;
+      const X = this._x || (this._x = new Float64Array(BLOCK)), Y = this._y || (this._y = new Float64Array(BLOCK));
+      X.fill(0); Y.fill(0);
+      const ps = this.parts; let w = 0;
+      for (let i = 0; i < ps.length; i++) {
+        const p = ps[i], e0 = p.e, e1 = this.env(p, T1);
+        if (e1 < 1e-5 && T1 > p.at + .05 && e0 < 1e-5) continue;    // spent
+        ps[w++] = p;
+        if (e0 === 0 && e1 === 0) continue;
+        const a0 = this.phase(p, this.T), st = (this.phase(p, T1) - a0) / BLOCK;
+        let c = Math.cos(a0), s = Math.sin(a0), e = e0; const cs = Math.cos(st), sn = Math.sin(st), de = (e1 - e0) / BLOCK;
+        for (let j = 0; j < BLOCK; j++) { X[j] -= s * e; Y[j] += c * e; const t = c * cs - s * sn; s = c * sn + s * cs; c = t; e += de; }
+        p.e = e1;
+      }
+      ps.length = w;
+      const v = this.speed, send1 = Math.max(0, Math.min(1, (v - .35) / .5)) * .17, loud1 = Math.max(0, Math.min(1, (v - .04) / .22));
+      let send = this.send, loud = this.loud; const ds = (send1 - send) / BLOCK, dl = (loud1 - loud) / BLOCK; this.send = send1; this.loud = loud1;
+      for (let j = 0; j < BLOCK; j++) {
+        let x = X[j], y = Y[j]; send += ds; loud += dl;
+        // diffusion, then an eight-line feedback network
+        let ix = x * send, iy = y * send;
+        for (const d of this.dif) { const k = d.i * 2, bx = d.b[k], by = d.b[k + 1], ox = bx - .6 * ix, oy = by - .6 * iy;
+          d.b[k] = ix + .6 * ox; d.b[k + 1] = iy + .6 * oy; ix = ox; iy = oy; if (++d.i >= d.n) d.i = 0; }
+        let sx = 0, sy = 0, wx = 0, wy = 0; const ls = this.lines, D = this.damp;
+        for (let q = 0; q < 8; q++) { const l = ls[q], k = l.i * 2;
+          l.x = l.b[k] * (1 - D) + l.x * D; l.y = l.b[k + 1] * (1 - D) + l.y * D; sx += l.x; sy += l.y;
+          if (q & 1) { wx -= l.x; wy -= l.y; } else { wx += l.x; wy += l.y; } }
+        sx *= .25; sy *= .25;
+        for (let q = 0; q < 8; q++) { const l = ls[q], k = l.i * 2, sg = q & 2 ? -.5 : .5;
+          l.b[k] = ix * sg + (l.x - sx) * l.g; l.b[k + 1] = iy * sg + (l.y - sy) * l.g; if (++l.i >= l.n) l.i = 0; }
+        x += wx * .5; y += wy * .5;
+        // a round limiter: the rim of the window
+        const r = Math.sqrt(x * x + y * y); if (r > .48) { const z = (.48 + .20 * Math.tanh((r - .48) / .20)) / r; x *= z; y *= z; }
+        const n = (this.n + j) & mask; ring[n * 2] = x; ring[n * 2 + 1] = y;
+        if (L) { L[o + j] = x * loud * 1.35; R[o + j] = y * loud * 1.35; }
+      }
+      this.n += BLOCK; this.T = T1; this.pos += BLOCK * dt;
+    }
+  }
+}
+
+
+/* ---------- 3. THE LIGHT ----------------------------------------------------
+   The last few hundredths of a second of the sound, as a line, and the panes it encloses.
+   A pane's colour is the number of times the sound has wound around it. */
+const $ = id => document.getElementById(id);
+const view = $('view'), over = $('over'), pen = over.getContext('2d');
+const gl = view.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+const MAXPTS = 24000, NR = CHORDS.length;
+const hex = h => [16, 8, 0].map(s => ((parseInt(h, 16) >> s & 255) / 255) ** 2.2);
+// panes 1..7 for each colour key; pane 0 is outside
+const GLASS = [
+  '1b3fae b3122f f0a52a 0f7f7c 6a2596 f3e3b8 2f74d8',
+  '1e55b8 e08a1c b01a3c 1a8f8a f6dc9a 7a2a8c 3f8fe0',
+  '0e6f6a e6a628 1d49b4 b8203a 8fc9a8 f3e3b8 5a2a9a',
+  '5a2a9e d0305e 1f7fa8 e9a04a 2a3fb0 f1d9c8 9a3a9e',
+  '0f5f86 a81e5a e88f3c 3a2f9c 2aa39a f3e3b8 c9405a',
+  'a9b9d8 f3dfae e0b36a c98a5a 8fa6cf f3e3b8 d9c9e0',
+].map(s => s.split(' ').map(hex));
+
+let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 100;       // R: whole rose, roundels included
+const INNER = .765, RING = .885, SMALL = RING * Math.sin(Math.PI / NR) * .93;
+let G = null, quality = 1;
+
+const V_QUAD = `#version 300 es
+out vec2 uv; void main(){ vec2 p=vec2(gl_VertexID&1,gl_VertexID>>1)*2.; uv=p; gl_Position=vec4(p*2.-1.,0,1); }`;
+const HEAD = `#version 300 es
+precision highp float; in vec2 uv; out vec4 o;`;
+const P = {
+  // panes: a fan of slivers from the centre, each adding its turning direction
+  fan: [`#version 300 es
+precision highp float; uniform sampler2D path; vec3 P(int i){ return texelFetch(path,ivec2(i&1023,i>>10),0).xyz; } uniform float zoom; flat out float w;
+void main(){ int v=gl_VertexID%3,i=gl_VertexID/3+1; vec3 a=P(i),b=P(i+1); vec2 p = v==0?vec2(0):v==1?a.xy:b.xy; w=(a.z+b.z)*.5; gl_Position=vec4(p*zoom,0,1); }`,
+  `#version 300 es
+precision highp float; flat in float w; out vec4 o; void main(){ o=vec4(gl_FrontFacing?w:-w,0,0,0); }`],
+  // the line: thin where the light moves fast, bright where it lingers
+  line: [`#version 300 es
+precision highp float; uniform sampler2D path; vec3 P(int i){ return texelFetch(path,ivec2(i&1023,i>>10),0).xyz; }
+uniform float zoom,px,wide,rate,thin; out float s; out float k; out float h;
+void main(){ int i=gl_VertexID/6,v=gl_VertexID%6; if(v>2) v=v==3?2:v==4?1:3; vec3 z=P(i),a=P(i+1),b=P(i+2),c=P(i+3); vec2 d=b.xy-a.xy; float len=length(d); vec2 t=len>1e-7?d/len:vec2(1,0);
+  bool e=(v>>1)==1; vec2 q=e?c.xy-b.xy:a.xy-z.xy; float ql=length(q); vec2 tq=ql>1e-7?q/ql:t;
+  vec2 m=t+tq; float ml=length(m); m=ml>.2?m/ml:t; vec2 nn=vec2(-m.y,m.x); float mi=1./max(.45,dot(m,t));
+  float side=(v&1)==1?1.:-1.; h=wide*px+1.;
+  vec2 pos=(e?b.xy:a.xy)*zoom+nn*side*h*mi/px*PXU; s=side*h;
+  k=(e?b.z:a.z)*clamp(rate/(len+rate*.18),.05,1.15); gl_Position=vec4(pos,0,1); }`,
+  `#version 300 es
+precision highp float; in float s; in float k; in float h; uniform float px,thin; out vec4 o;
+void main(){ float d=abs(s); float core=exp(-d*d/(thin*thin)); float lead=smoothstep(h,h*.35,d);
+  o=vec4(core*k,lead*min(k*1.6+.25,1.)*step(.002,k),exp(-d*d/(thin*thin*7.))*k,0); }`],
+  // glass + lead + light for one window
+  pane: [V_QUAD, HEAD + `
+uniform sampler2D wind,line,crowd; uniform vec3 pal[8]; uniform vec3 pal2[8]; uniform float mixp,dim,seed,soft,fresh;
+float hash(vec2 p){ p=fract(p*vec2(127.31,311.7)); p+=dot(p,p+34.23); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+vec3 pick(int i){ if(i==0) return vec3(0); i=(i-1)%7; return mix(pal[i],pal2[i],mixp); }
+void main(){
+  vec2 q=uv*2.-1.; float r=length(q);
+  // hand-made glass is never flat: bend the look-up a little, and let its thickness vary
+  mat2 rot=mat2(.8,.6,-.6,.8); vec2 a1=rot*q; float n0=noise(q*3.1+seed);
+  float n1=.55*noise(a1*6.3+n0*1.7+seed)+.45*noise(rot*a1*13.7+n0*2.3+seed),n2=noise(rot*a1*37.+n1*3.+seed*3.),n3=noise((rot*rot*q)*vec2(190.,38.)+n1*5.);
+  float w=abs(texture(wind,uv).r); float f=floor(w); float u=smoothstep(.25,.75,w-f); int i=int(f);
+  vec3 g=mix(pick(i),pick(i+1),u);
+  float body=(.40+.95*n1)*(.86+.24*n2)*(.93+.14*n3);
+  float shine=1.10-.30*r+1.05*exp(-r*r*3.6);
+  g*=body*shine; float lum=dot(g,vec3(.3,.55,.15)); g=max(vec3(0),mix(vec3(lum),g,1.18)); g*=.80+.9*n2*lum; g+=g*g*.55*n1;                       // light gathers where the glass is thin
+  vec4 l=texture(line,uv); float busy=texture(crowd,uv).g*soft; busy*=busy; l.rb/=1.+busy*18.; l.g/=1.+busy*5.;                // finer lead where the panes are small
+  g*=1.-.88*clamp(l.g*1.25,0.,1.);
+  g/=1.+min(busy,.8)*1.1*(.35+1.1*lum); g*=dim;                                                        // and no pane there outshines its neighbours
+  vec3 light=vec3(1.,.74,.38)*l.r*.50+vec3(1.,.62,.28)*l.b*.05+vec3(1.,.93,.8)*smoothstep(1.3,3.2,l.r)*.55;
+  o=vec4(g+light,fresh); }`],
+  blur: [V_QUAD, HEAD + `uniform sampler2D src; uniform vec2 d; void main(){ vec3 c=texture(src,uv).rgb*.2;
+  for(int i=1;i<5;i++){ float w=.2*exp(-float(i*i)*.11)*.82; c+=(texture(src,uv+d*float(i)).rgb+texture(src,uv-d*float(i)).rgb)*w; } o=vec4(c*.74,1); }`],
+  // light spilling outward from the window through dusty air
+  rays: [V_QUAD, HEAD + `uniform sampler2D glow; uniform vec2 res,mid; uniform float R;
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec2 p=(uv*res-mid)/R; float r=length(p); vec3 ray=vec3(0);
+  for(int i=0;i<24;i++){ float k=(float(i)+.5)/24.; vec2 s=p*mix(1.,.22,k)/${INNER.toFixed(4)}; ray+=texture(glow,s*.5+.5).rgb*smoothstep(1.02,.94,dot(s,s))*(1.-k*.55); }
+  ray/=24.; float rl=dot(ray,vec3(.3,.5,.2)); ray=max(vec3(0.),mix(vec3(rl),ray,1.7));
+  o=vec4(ray*.55*exp(-max(0.,r-.72)*1.5)*(.75+.5*noise(vec2(abs(atan(p.x,p.y))*9.,r*1.3)+7.)),1); }`],
+  // everything on the wall of the dark
+  wall: [V_QUAD, HEAD + `
+uniform sampler2D rose,glow,small,rays; uniform vec2 res,mid; uniform float R,t,lit[${NR}],now,still,slow;
+const float PI=3.14159265;
+float hash(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
+float h1(vec2 i){ return hash(i*1.37+11.); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
+float ringline(float d,float w){ return exp(-d*d/(w*w)); }
+void main(){
+  vec2 p=(uv*res-mid)/R; float r=length(p),px=1./R; vec3 c=vec3(.0010,.0011,.0030);
+  vec2 q=p/${INNER.toFixed(4)}; float rq=length(q);
+  float inside=smoothstep(1.+px*1.5,1.-px*1.5,rq);
+  if(rq<1.02) c+=(texture(rose,q*.5+.5).rgb+texture(glow,q*.5+.5).rgb*.26)*inside;
+  c+=texture(rays,uv).rgb*(.012/.55+(1.-.012/.55)*smoothstep(.55,1.05,rq));
+  // tracery: two rims and the ring of roundels
+  float a=atan(p.x,p.y); float fi=mod(a/(2.*PI)*${NR}.+.5,${NR}.); int id=int(floor(fi));
+  float ac=float(id)*2.*PI/${NR}.; vec2 rc=vec2(sin(ac),cos(ac))*${RING.toFixed(4)}; vec2 e=(p-rc)/${SMALL.toFixed(5)}; float re=length(e);
+  float L=lit[id];
+  float on=smoothstep(.75,.0,abs(float(id)-now))*still;
+  if(re<1.){ vec2 cell=vec2(float(id%8),float(id/8)); vec2 su=(cell+(e*.5+.5)*.96+.02)/vec2(8.,4.);
+    vec3 s=texture(small,su).rgb; float g=dot(s,vec3(.3,.5,.2));
+    s=mix(vec3(.30,.36,.55)*g*.30,s,.12+.88*clamp(L,0.,1.))*(.40+.55*L+.45*on);
+    c=mix(c,s,smoothstep(1.,1.-px*3./${SMALL.toFixed(5)},re)); }
+  vec3 stone=vec3(.62,.52,.38); float gw=px*.9;
+  float st=ringline(rq*${INNER.toFixed(4)}-${(INNER + .006).toFixed(4)},gw)*.42+ringline(r-.992,gw)*.30;
+  st+=ringline((re-1.)*${SMALL.toFixed(5)},gw*.8)*(.20+.25*L+.9*on);
+  c+=stone*st;
+  vec2 nc=vec2(sin(now*2.*PI/${NR}.),cos(now*2.*PI/${NR}.))*${RING.toFixed(4)}; float nr=length(p-nc)/${SMALL.toFixed(5)};
+  c+=vec3(1.,.66,.30)*exp(-max(0.,nr-1.)*2.2)*.055*still*smoothstep(.97,1.03,nr);
+  // finish
+  c=max(c,0.); c=c*(1.+c*.12)/(1.+c*.52); c=pow(c,vec3(1./2.2));
+  c+=(hash(uv*res+fract(t)*91.)-.5)/160.; o=vec4(c,1); }`],
+};
+
+function glInit() {
+  const hf = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float');
+  if (!hf) return null;
+  const prog = {};
+  for (const k in P) {
+    const p = gl.createProgram();
+    for (const [i, t] of [[0, gl.VERTEX_SHADER], [1, gl.FRAGMENT_SHADER]]) {
+      const s = gl.createShader(t); gl.shaderSource(s, P[k][i].replace('PXU', '1.')); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(k + gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + gl.getProgramInfoLog(p));
+    const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[nm] = gl.getUniformLocation(p, nm); }
+    prog[k] = { p, u };
+  }
+  const vao0 = gl.createVertexArray();
+  const tex = (w, h, f, i, t, filt) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x);
+    gl.texImage2D(gl.TEXTURE_2D, 0, i, w, h, 0, f, t, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return x; };
+  const path = tex(1024, Math.ceil((MAXPTS + 3) / 1024), gl.RGBA, gl.RGBA32F, gl.FLOAT, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  const target = (w, h) => { const t = tex(w, h, gl.RGBA, gl.RGBA16F, gl.HALF_FLOAT, gl.LINEAR), f = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    return { t, f, w, h, free() { gl.deleteTexture(t); gl.deleteFramebuffer(f); } }; };
+  return { prog, path, vao0, target, tg: {} };
+}
+const use = (k, tgt, w, h, x = 0, y = 0) => { const p = G.prog[k]; gl.useProgram(p.p); gl.bindFramebuffer(gl.FRAMEBUFFER, tgt); gl.viewport(x, y, w, h); return p.u; };
+const bind = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
+const quad = () => { gl.bindVertexArray(G.vao0); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+const pts = new Float32Array((MAXPTS + 3) * 3);            // x, y, weight, with one spare point at each end
+const up4 = new Float32Array(1024 * Math.ceil((MAXPTS + 3) / 1024) * 4);
+function send(n) { for (let i = 0, a = 0, b = 0; i < n + 2; i++, a += 3, b += 4) { up4[b] = pts[a]; up4[b + 1] = pts[a + 1]; up4[b + 2] = pts[a + 2]; }
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, G.path); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, Math.ceil((n + 2) / 1024), gl.RGBA, gl.FLOAT, up4); gl.bindVertexArray(G.vao0); }
+// draw n points as panes and line into a wind target and a line target
+function drawFigure(n, wind, line, zoom, rate, thin, wide) {
+  send(n);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
+  let u = use('fan', wind.f, wind.w, wind.h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(u.zoom, zoom); gl.uniform1i(u.path, 7);
+  gl.drawArrays(gl.TRIANGLES, 0, (n - 1) * 3);
+  u = use('line', line.f, line.w, line.h); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform1f(u.zoom, zoom); gl.uniform1f(u.px, line.w / 2); gl.uniform1f(u.rate, rate); gl.uniform1f(u.thin, thin); gl.uniform1f(u.wide, wide / (line.w / 2));
+  gl.uniform1i(u.path, 7); gl.drawArrays(gl.TRIANGLES, 0, (n - 1) * 6);
+  gl.disable(gl.BLEND);
+}
+const flat = k => { const a = new Float32Array(24); GLASS[k].forEach((c, i) => a.set(c, i * 3)); return a; };
+function glaze(tgt, x, y, w, wind, line, k1, k2, m, dim, seed, soft, fresh) {
+  const u = use('pane', tgt, w, w, x, y); bind(u.wind, 0, wind.t); bind(u.line, 1, line.t); bind(u.crowd, 2, G.tg.b2.t); gl.uniform1f(u.soft, soft);
+  gl.uniform3fv(u.pal, flat(k1)); gl.uniform3fv(u.pal2, flat(k2)); gl.uniform1f(u.mixp, m); gl.uniform1f(u.dim, dim); gl.uniform1f(u.seed, seed); gl.uniform1f(u.fresh, fresh);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); quad(); gl.disable(gl.BLEND);
+}
+
+// a chord's window with nothing else sounding: the same circles the engine adds
+function ideal(ch, T, span, n, gain) {
+  let o = 3; pts.fill(0, 0, 6 + n * 3);
+  for (const v of ch.voices) for (const [k, g] of [[1, 1]].concat(ch.m > 2 ? [[ch.m - 1, .05 * Math.min(1, 6 / (ch.m - 1))], [ch.m + 1, .03 * Math.min(1, 6 / (ch.m + 1))]] : [])) {
+    if (k > 1 && v.f * k > 2600) continue;
+    const s = v.s * (k % ch.m === 1 || ch.m < 2 ? 1 : -1), w = TAU * v.f * k * s, a = v.a * g * gain;
+    const a0 = w * (T - span) + v.q, st = w * span / (n - 1); let c = Math.cos(a0), z = Math.sin(a0); const cs = Math.cos(st), sn = Math.sin(st);
+    for (let i = 0, j = o; i < n; i++, j += 3) { pts[j] -= z * a; pts[j + 1] += c * a; const t = c * cs - z * sn; z = c * sn + z * cs; c = t; }
+  }
+  for (let i = 0, j = o; i < n; i++, j += 3) pts[j + 2] = 1;
+  pts.copyWithin(0, 3 * n, 3 * n + 3); pts.copyWithin(3 * (n + 1), 6, 9);
+}
+
+function resize() {
+  const v = window.visualViewport, kb = v ? Math.max(0, Math.round(innerHeight - v.height - v.offsetTop)) : 0, up = kb > 120 && v.scale < 1.05;
+  document.documentElement.style.setProperty('--kb', (up ? kb : 0) + 'px');
+  layout(innerWidth, innerHeight - (up ? kb : 0), Math.min(window.devicePixelRatio || 1, 2, quality < .3 ? .6 : quality < .45 ? .8 : quality < .65 ? 1 : quality < .9 ? 1.4 : 2));
+  view.style.height = over.style.height = H + 'px';
+}
+function layout(w, h, d) {
+  W = w; H = h; dpr = d;
+  view.width = over.width = Math.round(W * dpr); view.height = over.height = Math.round(H * dpr);
+  const tall = H > W, foot = mine || W < 600 ? 98 : 56;
+  R = keeping ? W * .47 : Math.min(W * .485, tall ? H * .42 : (H - foot) * .492);
+  cx = W / 2; cy = keeping ? H / 2 : tall ? H * .46 : (H - foot) / 2 + 3;
+  if (!G) return;
+  const s = Math.max(256, Math.min(1400, Math.round(R * INNER * 2 * dpr)));
+  for (const k in G.tg) if (k !== 'small') G.tg[k].free();
+  const T = G.tg, q = Math.round(s * Math.min(1, .95 * quality));
+  T.wind = G.target(q, q); T.line = G.target(s, s); T.rose = G.target(s, s);
+  T.b1 = G.target(256, 256); T.b2 = G.target(256, 256); const rw = Math.max(64, Math.min(320, W >> 2)); T.ray = G.target(rw, Math.max(64, Math.round(rw * H / W)));
+  if (!T.small) roundels();
+}
+function roundels() {                                      // the whole piece, in small
+  const c = 192, T = G.tg; T.small = G.target(c * 8, c * 4);
+  const w = G.target(c, c), l = G.target(c, c);
+  CHORDS.forEach((ch, i) => { const n = Math.min(9000, 1200 + Math.max(...ch.voices.map(v => v.n)) * 60); ideal(ch, 0, 1 / ch.unit, n, .94);
+    drawFigure(n, w, l, 1, 2.2 / n * 6, .62, 1.3);
+    glaze(T.small.f, (i % 8) * c, (i >> 3) * c, c, w, l, ch.key, ch.key, 0, 1.25, i * 7.1, 0, 1); });
+  w.free(); l.free();
+}
+
+/* ---------- 4. THE CLOCK ---------------------------------------------------- */
+let eng = new Engine(48000), ctx = null, master = null, t0 = null, look = .11, started = false, woke = 0, muted = false;
+const CH = 1024, LOUD = .56;
+eng.verse = 0;
+const WAIT = [28, 5, 29, 15, 2, 26, 0, 13];                  // the windows it dreams of meanwhile
+function silentRun(now) {                                  // before anyone has touched it, the sound runs unheard
+  if (silentRun.t === undefined) { silentRun.t = now; }
+  let n = Math.min(4800, Math.floor((now - silentRun.t) * eng.sr / BLOCK) * BLOCK);
+  if (now - silentRun.t > .3) silentRun.t = now - n / eng.sr;
+  if (!started && !eng.route.length) eng.route = WAIT.slice();
+  if (n > 0) { eng.run(n); silentRun.t += n / eng.sr; }
+  t0 = null;
+}
+function wake() {
+  if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  ctx = new AC({ latencyHint: 'interactive' }); master = ctx.createGain(); master.gain.value = LOUD; master.connect(ctx.destination);
+  const own = eng.own, seen = eng.chord.i; eng = new Engine(ctx.sampleRate); eng.seek(Math.max(0, seen)); if (seen > 0) eng.route = [seen, 0];      // first the window they touched, then the piece
+  if (own) eng.mine(own); t0 = null; started = true;
+  ctx.resume().catch(() => {}); pump();
+  setInterval(pump, 14);
+  if (!mine) tell(''); woke = performance.now() / 1000;
+  setTimeout(() => { slowB.classList.add('on'); hushB.classList.add('on'); nameB.classList.add('on'); }, 2600);
+  setTimeout(() => { if (!slowing && !mine) tell('The line is the sound. The left ear moves it sideways, the right ear up and down.', 9000); }, 5200);
+  setTimeout(() => { if (!slowing && !mine && !touched) tell('Run a finger over the glass.', 6500); }, 24000);
+}
+function pump() {
+  if (!running()) return;
+  const sr = ctx.sampleRate, now = ctx.currentTime;
+  if (t0 === null || t0 + eng.n / sr < now + .004) { if (t0 !== null) look = Math.min(.32, look * 1.5); t0 = (Math.ceil((now + .02) * sr) - eng.n) / sr; }
+  while (t0 + eng.n / sr < now + look) {
+    const at = t0 + eng.n / sr, b = ctx.createBuffer(2, CH, sr); eng.run(CH, b.getChannelData(0), b.getChannelData(1));
+    const s = ctx.createBufferSource(); s.buffer = b; s.connect(master); s.start(at);
+  }
+}
+const running = () => ctx && ctx.state === 'running' && ctx.currentTime > 0;
+// index of the sample that is leaving the speaker now
+function heard() {
+  if (!ctx || t0 === null || !running()) return eng.n;
+  const lat = ctx.outputLatency || ctx.baseLatency || 0;
+  return Math.max(0, Math.min(eng.n, Math.round((ctx.currentTime - t0 - Math.min(lat, .3)) * ctx.sampleRate)));
+}
+
+/* ---------- 5. LOOKING ------------------------------------------------------ */
+let slowing = false, keeping = false, mine = false, s01 = 0, keyA = 0, keyB = 0, keyM = 1, seenChord = null, lastT = 0, frames = [], ptr = null;
+const lit = new Float32Array(NR);
+const hue = ch => ch.key === 5 || ch.i < 0 ? ch.key : (ch.key + eng.verse) % 5;     // new glass each time round
+function drawnChord(back) { return eng.own || chordAt(eng.pos - back * eng.speed); }
+
+function frame(ms) {
+  requestAnimationFrame(frame);
+  const now = ms / 1000, dt = Math.max(.001, Math.min(.1, now - lastT || .016)); lastT = now;
+  if (running()) { pump(); silentRun.t = now; } else if (!ctx || (!document.hidden && now - woke > .4)) silentRun(now); else silentRun.t = now;
+  s01 += ((slowing ? 1 : 0) - s01) * (1 - Math.exp(-dt / (slowing ? .30 : .16))); if (s01 < .002 && !slowing) s01 = 0;
+  const end = heard(), ch = slowing ? eng.chord : drawnChord((eng.n - end) / eng.sr);
+  if (ch !== seenChord) { keyA = seenChord ? keyB : hue(ch); keyB = hue(ch); keyM = 0; seenChord = ch; }
+  keyM = Math.min(1, keyM + dt / .7);
+  for (let i = 0; i < NR; i++) { const w = i === ch.i ? 1 : started ? .62 * (glazed[i] || 0) : 0; lit[i] += (w - lit[i]) * (1 - Math.exp(-dt / (w > lit[i] ? .25 : 1.6))); }
+  if (ch.i >= 0) glazed[ch.i] = 1;
+  if (G) paint(ch, end, now); else plain2d(ch, end, now);
+  overlay(ch, now);
+  // a slow machine gets smaller panes, never fewer frames
+  frames.push(dt); if (frames.length > (quality < 1 || now - born < 4 ? 14 : 60)) { const m = frames.sort((a, b) => a - b)[frames.length >> 1]; frames = []; if (m > .029 && quality > .25) { quality *= m > .07 ? .5 : .72; resize(); } else if (G && m > .085) { G = null; view.style.opacity = 0; } }
+}
+const glazed = [], born = performance.now() / 1000;
+
+// gather the stretch of sound to draw: one whole period, its ends overlapped so that it joins
+function gather(ch, end) {
+  const P = 1 / ch.unit, a = Math.min(.5, .010 / P), sr = eng.sr;
+  let n = Math.min(MAXPTS - 2, Math.round(P * (1 + a) * sr)), ramp = Math.max(8, Math.round(P * a * sr));
+  const step = Math.max(1, Math.ceil(n / 5200)); n = Math.floor(Math.min(n, Math.max(64, end)) / step); ramp = Math.max(4, ramp / step); const mask = eng.size - 1, ring = eng.ring, b = end - n * step;
+  for (let i = -1; i <= n; i++) { const k = ((b + i * step) & mask) * 2, j = (i + 1) * 3; pts[j] = ring[k]; pts[j + 1] = ring[k + 1];
+    pts[j + 2] = Math.max(0, Math.min(1, (i + .5) / ramp, (n - i - .5) / ramp)); }
+  gather.step = step; return n;
+}
+function paint(ch, end, now) {
+  const T = G.tg; let n;
+  if (keeping) { n = 6000; ideal(ch, 0, 1 / ch.unit, n, .63); gather.step = 48000 / ch.unit / n; }
+  else if (s01 < .5) { n = gather(ch, end); }
+  else { const P = 1 / ch.unit; n = Math.min(6000, Math.max(1500, Math.round(P * 48000))); ideal(ch, eng.T, P, n, .56);
+    const k = 1 - (s01 - .5) * 2; for (let i = 1; i <= n; i++) { const age = (n - i) / n * P * ch.voices[0].f; pts[i * 3 + 2] = Math.max(k, .16 + 6 * Math.exp(-age * 5)); } }
+  const speed = 1.35 * TAU * ch.voices[0].f / eng.sr * .3 * (s01 < .5 ? gather.step : 48000 / ch.unit / n);
+  drawFigure(n, T.wind, T.line, ZOOM, speed * ZOOM * 1.4, Math.max(.62, T.line.w / 1250), Math.max(1.7, T.line.w / 330));
+  if (s01 >= .5) { /* the panes stay whole while the line is drawn */
+    for (let i = 0; i <= n + 1; i++) pts[i * 3 + 2] = 1;
+    send(n);
+    gl.enable(gl.BLEND); const u = use('fan', T.wind.f, T.wind.w, T.wind.h); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(u.zoom, ZOOM); gl.uniform1i(u.path, 7); gl.drawArrays(gl.TRIANGLES, 0, (n - 1) * 3); gl.disable(gl.BLEND);
+  }
+  let u = use('blur', T.b1.f, 256, 256); bind(u.src, 0, T.line.t); gl.uniform2f(u.d, 1.1 / 256, 0); quad();
+  u = use('blur', T.b2.f, 256, 256); bind(u.src, 0, T.b1.t); gl.uniform2f(u.d, 0, 1.1 / 256); quad();
+  // the light lingers a moment, as on the screen of an old oscilloscope
+  const since = Math.max(0, now - (T.rose.at === undefined ? -9 : T.rose.at)); T.rose.at = now;
+  glaze(T.rose.f, 0, 0, T.rose.w, T.wind, T.line, keyA, keyB, keyM, 1 - .72 * s01, 3.3, 1 - s01, 1 - Math.exp(-since / AFTER));
+  u = use('blur', T.b1.f, 256, 256); bind(u.src, 0, T.rose.t); gl.uniform2f(u.d, 1.6 / 256, 0); quad();
+  u = use('blur', T.b2.f, 256, 256); bind(u.src, 0, T.b1.t); gl.uniform2f(u.d, 0, 1.6 / 256); quad();
+  u = use('rays', T.ray.f, T.ray.w, T.ray.h); bind(u.glow, 0, T.b2.t); gl.uniform2f(u.res, W, H); gl.uniform2f(u.mid, cx, H - cy); gl.uniform1f(u.R, R); quad();
+  u = use('wall', null, view.width, view.height); bind(u.rays, 2, T.ray.t);
+  bind(u.rose, 0, T.rose.t); bind(u.glow, 1, T.b2.t); bind(u.small, 3, T.small.t);
+  gl.uniform2f(u.res, view.width, view.height); gl.uniform2f(u.mid, cx * dpr, (H - cy) * dpr); gl.uniform1f(u.R, R * dpr); gl.uniform1f(u.t, now % 10);
+  gl.uniform1fv(u.lit, lit); gl.uniform1f(u.now, ch.i); gl.uniform1f(u.still, ch.i < 0 ? 0 : 1); quad();
+}
+const ZOOM = 1.44, AFTER = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? .6 : .05;   // slower to change for those who ask for less motion
+const css = c => `rgb(${c.map(v => Math.round(255 * v ** (1 / 2.2)))})`;
+function glassPath(c, n, x, y, r, key, w) {                // even and odd panes only, but still the sound
+  c.beginPath(); for (let i = 1; i <= n; i++) c.lineTo(x + pts[i * 3] * r, y - pts[i * 3 + 1] * r); c.closePath();
+  const p = GLASS[key], a = c.createRadialGradient(x, y, 0, x, y, r), b = c.createRadialGradient(x, y, 0, x, y, r);
+  [3, 2, 1, 2].forEach((k, i) => a.addColorStop(i / 3 * .7, css(p[k]))); [5, 0, 4, 0].forEach((k, i) => b.addColorStop(i / 3 * .7, css(p[k])));
+  c.fillStyle = a; c.fill(); c.fillStyle = b; c.fill('evenodd'); c.strokeStyle = '#e9c98a'; c.lineWidth = w; c.stroke();
+}
+function plain2d(ch, end, now) {
+  const r = R * INNER * ZOOM, P = 1 / ch.unit; let n; pen.setTransform(dpr, 0, 0, dpr, 0, 0); pen.globalAlpha = 1; pen.fillStyle = '#05050b'; pen.fillRect(0, 0, W, H);
+  if (!plain2d.small || plain2d.R !== R) { const d = Math.ceil(SMALL * R * 2 * dpr); plain2d.R = R; plain2d.small = CHORDS.map(c => { const k = document.createElement('canvas'); k.width = k.height = d; ideal(c, 0, 1 / c.unit, 1600, 1); glassPath(k.getContext('2d'), 1600, d / 2, d / 2, d / 2, c.key, .4); return k; }); }
+  for (let i = 0; i < NR; i++) { const a = i / NR * TAU, x = cx + Math.sin(a) * R * RING, y = cy - Math.cos(a) * R * RING, s = SMALL * R; pen.globalAlpha = .22 + .78 * lit[i]; pen.drawImage(plain2d.small[i], x - s, y - s, s * 2, s * 2); pen.strokeStyle = '#8f7f62'; pen.lineWidth = 1; pen.beginPath(); pen.arc(x, y, s, 0, TAU); pen.stroke(); }
+  pen.globalAlpha = 1; for (const q of [INNER + .006, .992]) { pen.beginPath(); pen.arc(cx, cy, R * q, 0, TAU); pen.stroke(); }
+  if (s01 < .5) n = gather(ch, end); else { n = 3000; ideal(ch, eng.T, P, n, .56); }
+  pen.save(); pen.beginPath(); pen.arc(cx, cy, R * INNER, 0, TAU); pen.clip(); pen.globalAlpha = 1 - .6 * s01; glassPath(pen, n, cx, cy, r, ch.key, 1); pen.restore();
+}
+const warm = { x: 0, y: 0, a: 0 };
+function overlay(ch, now) {
+  if (G) { pen.setTransform(dpr, 0, 0, dpr, 0, 0); if (overlay.dirty) pen.clearRect(0, 0, W, H); overlay.dirty = false; }
+  if (warm.a > .02) {                                      // the warmth of a finger on the glass
+    overlay.dirty = true; const q = R * .13, g = pen.createRadialGradient(warm.x, warm.y, 0, warm.x, warm.y, q); pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.addColorStop(0, `rgba(255,236,190,${.55 * warm.a})`); g.addColorStop(.25, `rgba(255,205,120,${.22 * warm.a})`); g.addColorStop(1, 'rgba(255,180,80,0)');
+    pen.globalAlpha = 1; pen.globalCompositeOperation = 'lighter'; pen.fillStyle = g; pen.beginPath(); pen.arc(warm.x, warm.y, q, 0, TAU); pen.fill(); pen.globalCompositeOperation = 'source-over'; warm.a *= down ? .985 : .93;
+  }
+  if (s01 < .5) return;
+  overlay.dirty = true; const k = (s01 - .5) * 2, r = R * INNER * ZOOM * .56, T = eng.T;
+  let x = cx, y = cy; pen.lineWidth = 1; pen.globalAlpha = k; const vs = ch.voices.slice().sort((a, b) => b.a - a.a);
+  pen.font = `italic ${Math.max(13, Math.min(19, R * .045))}px "Iowan Old Style","Palatino Linotype",Palatino,"URW Palladio L",P052,Georgia,serif`; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+  const labels = [];
+  for (const v of vs) { const p = TAU * v.f * v.s * T + v.q, l = v.a * r;
+    pen.strokeStyle = 'rgba(243,227,184,.38)'; pen.beginPath(); pen.arc(x, y, l, 0, TAU); pen.stroke();
+    const nx = x - Math.sin(p) * l, ny = y - Math.cos(p) * l;
+    pen.strokeStyle = 'rgba(255,240,205,.95)'; pen.lineWidth = 1.5; pen.beginPath(); pen.moveTo(x, y); pen.lineTo(nx, ny); pen.stroke(); pen.lineWidth = 1;
+    pen.fillStyle = '#fff3d6'; pen.beginPath(); pen.arc(x, y, 2.2, 0, TAU); pen.fill();
+    labels.push([v.name, (x + nx) / 2, (y + ny) / 2, l]); x = nx; y = ny; }
+  for (const [s, a, b, l] of labels) if (l > 17) { pen.fillStyle = '#05050b'; pen.globalAlpha = k * .7; pen.beginPath(); pen.arc(a, b, 10, 0, TAU); pen.fill(); pen.globalAlpha = k; pen.fillStyle = '#fff3d6'; pen.fillText(s, a, b + 1); }
+  const g = pen.createRadialGradient(x, y, 0, x, y, 22); g.addColorStop(0, 'rgba(255,250,235,1)'); g.addColorStop(.18, 'rgba(255,225,160,.8)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+  pen.fillStyle = g; pen.beginPath(); pen.arc(x, y, 22, 0, TAU); pen.fill(); pen.globalAlpha = 1;
+}
+
+/* ---------- 6. TOUCHING ----------------------------------------------------- */
+const slowB = $('slow'), hushB = $('hush'), say = $('say'); let sayT = 0, touched = 0;
+function tell(s, ms) { clearTimeout(sayT); say.classList.toggle('on', !!s); if (s) say.replaceChildren(...[].concat(s)); if (ms) sayT = setTimeout(() => say.classList.remove('on'), ms); }
+const COUNT = ['', '', '', 'three', 'four', 'five', '', 'seven', '', 'nine', '', 'eleven', '', 'thirteen'];
+function setSlow(on) {
+  if (!started || on === slowing) return; slowing = on; const ch = eng.chord;
+  eng.want = on ? 1 / (5.5 * ch.voices[0].f) : 1; slowB.textContent = on ? 'let it sound' : 'slow it down';
+  if (on) tell(ch.voices.length < 2 ? 'One note, one wheel.' : `Each wheel is one note, ${Math.round(1 / eng.want)} times too slow to hear. Tuned ${ch.voices.map(v => v.n).join('\u2009:\u2009')}, they make a window of ${COUNT[ch.m]}.`); else if (mine) caption(); else tell('');
+}
+slowB.onclick = () => setSlow(!slowing);
+hushB.onclick = () => { muted = !muted; master.gain.setTargetAtTime(muted ? 0 : LOUD, ctx.currentTime, .09); hushB.textContent = muted ? 'sound' : 'silence'; };
+// a window of one's own: every letter is a note
+const nameB = $('name'), type = $('type');
+function word(text, f) { const b = document.createElement('button'); b.textContent = text; b.onclick = f; return b; }
+function caption() {
+  const ch = eng.own; if (!ch) { tell('Type your name. Every letter is a note.'); return; }
+  const petals = ch.voices.length < 2 ? 'One letter, one wheel. ' : `A window of ${COUNT[ch.m]}. `;
+  tell(G ? [petals, word('keep it', keep), ' ', word('back to the piece', leave)] : [petals, word('back to the piece', leave)]);
+}
+function open_(text) {
+  mine = true; document.body.classList.add('mine'); resize(); if (slowing) setSlow(false);
+  if (text !== undefined) { type.value = text; named(); } else { type.value = ''; caption(); type.focus({ preventScroll: true }); }
+}
+function named() {
+  const ch = nameChord(type.value), was = eng.own;
+  if (!ch) { if (was) { eng.still(); eng.own = null; eng.seek(0); } caption(); return; }
+  if (slowing) setSlow(false);
+  eng.mine(ch, ch.tune[ch.tune.length - 1]); caption();
+  try { history.replaceState(null, '', '#' + encodeURIComponent(type.value)); } catch (e) {}
+}
+function leave() {
+  if (slowing) setSlow(false); mine = false; document.body.classList.remove('mine'); type.blur(); tell(''); resize(); eng.seek(0);
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+}
+function keep() {                                          // the window by itself, with its name under it
+  const ch = eng.own; if (!ch) return; const S = 1600, F = 1840, l = lit.slice(), q = quality, a = s01; keeping = true; quality = 1; s01 = 0; lit.fill(.55);
+  layout(S, S, 1);
+  keyA = keyB = ch.key; keyM = 1; paint(ch, eng.n, 0);
+  const c = document.createElement('canvas'), k = c.getContext('2d'); c.width = S; c.height = F; k.fillStyle = '#05050b'; k.fillRect(0, 0, S, F); k.drawImage(view, 0, 0);
+  const g = k.createLinearGradient(0, S * .955, 0, S); g.addColorStop(0, 'rgba(5,5,11,0)'); g.addColorStop(1, '#05050b'); k.fillStyle = g; k.fillRect(0, S * .95, S, S * .051);
+  k.fillStyle = '#f1e3c4'; k.textAlign = 'center'; k.font = '92px ' + getComputedStyle(document.body).fontFamily; k.fillText(ch.own.trim(), S / 2, S + 92, S * .9);
+  k.font = 'italic 34px ' + getComputedStyle(document.body).fontFamily; k.globalAlpha = .7; k.fillText(ch.voices.map(v => v.n).join(' : '), S / 2, S + 162);
+  lit.set(l); keeping = false; quality = q; s01 = a; resize();
+  c.toBlob(b => { const x = document.createElement('a'); x.href = URL.createObjectURL(b); x.download = (ch.own.trim().replace(/[^\p{L}\p{N}]+/gu, '-') || 'window') + '.png'; document.body.append(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 9000); }, 'image/png');
+}
+nameB.onclick = () => open_();
+type.oninput = named;
+type.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') type.blur(); else if (e.key === 'Escape') leave(); };
+
+// the glass as an instrument: outward is higher, and going round moves among neighbours
+// Only notes that fit the window: a stroke across the glass makes it flower instead of breaking it.
+function play(u) {                                         // u: 0 at the heart, 1 at the rim
+  const ch = eng.chord, set = play.c === ch ? play.s : (play.c = ch, play.s = notes(ch));
+  const o = set[Math.max(0, Math.min(set.length - 1, Math.round(u * (set.length - 1))))]; touched++; eng.strike(o);
+}
+function notes(ch) {
+  const out = ch.fits.slice(), near = ch.pcs.includes(4) ? [2, 7, 9, 11] : [2, 5, 7, 10];
+  for (const p of [...ch.pcs, ...near]) for (let o = 3; o < 8; o++) { const f = tuned(ch, mod(p + ch.rootPc, 12), o), n = Math.round(f / ch.unit);
+    if (f > 180 && f < 1700 && Math.abs(f / ch.unit - n) < .01 && ch.sign(n) && !out.some(z => z.n === n)) out.push({ n, f, s: ch.sign(n), q: 0 }); }
+  return out.sort((a, b) => a.f - b.f);
+}
+function at(e) {
+  const x = (e.clientX - cx) / R, y = (cy - e.clientY) / R, r = Math.hypot(x, y), a = Math.atan2(x, y);
+  if (r < INNER) return { in: 1, ring: Math.floor(r / INNER * 9.99), sec: mod(Math.floor(a / TAU * 14), 14) };
+  if (Math.abs(r - RING) < SMALL * 1.5) return { small: mod(Math.round(a / TAU * NR), NR) };
+  return {};
+}
+function strike(e, first) {
+  const h = at(e); if (!h.in) { ptr = null; return; }
+  warm.x = e.clientX; warm.y = e.clientY; const id = h.ring * 20 + h.sec; const now = performance.now(); if (!first && (ptr === id || now - strike.t < 40)) return; ptr = id; strike.t = now;
+  warm.a = 1; play((h.ring + [0, 2, 1, 3][h.sec % 4]) / 12);
+}
+let down = false;
+over.style.pointerEvents = 'none';
+view.addEventListener('pointerdown', e => {
+  const first = !started; wake(); down = true; try { view.setPointerCapture(e.pointerId); } catch (_) {}
+  const h = at(e); if (first) return;
+  if (h.small !== undefined) { if (slowing) setSlow(false); if (mine) leave(); eng.seek(h.small); return; }
+  if (!slowing) strike(e, true);
+});
+view.addEventListener('pointermove', e => { if (down && started && !slowing) strike(e); });
+for (const t of ['pointerup', 'pointercancel']) view.addEventListener(t, () => { down = false; ptr = null; if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+addEventListener('touchend', () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); });
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const i = 'asdfghjkl;'.indexOf(e.key), first = !started;
+  if (e.key === ' ' || e.key === 'Enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON' && started) return; e.preventDefault(); wake(); if (!first) setSlow(!slowing); }
+  else if (i >= 0) { wake(); if (!first && !slowing) play((i + .5) / 10); }
+});
+document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { master.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => document.hidden && ctx.suspend(), 60); }
+  else { ctx.resume().catch(() => {}); master.gain.setTargetAtTime(muted ? 0 : LOUD, ctx.currentTime + .05, .1); } });
+
+/* ---------- 7. BEGIN --------------------------------------------------------- */
+try { if (gl) G = glInit(); } catch (e) { console.warn(e); G = null; }
+if (!G) view.style.opacity = 0;
+addEventListener('resize', resize); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
+eng.seek(13); eng.run(Math.round(48000 * 1.5 / BLOCK) * BLOCK);           // so that the first thing seen is a whole window
+view.addEventListener('webglcontextlost', e => { e.preventDefault(); });
+view.addEventListener('webglcontextrestored', () => { G = glInit(); resize(); });
+const asked = (() => { try { return decodeURIComponent(location.hash.slice(1)).slice(0, 24); } catch (e) { return ''; } })();
+if (asked && nameChord(asked)) { open_(asked); eng.run(48000 / BLOCK * BLOCK); }
+else setTimeout(() => { if (!started) tell('You are looking at a sound. Touch it, and you will hear it.'); }, 500);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
