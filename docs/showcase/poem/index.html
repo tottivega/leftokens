@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sundowning</title>
+<meta name="description" content="A poem in glass letters. The sun goes down and their shadows say something else.">
+<meta name="theme-color" content="#4b5654">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23352731%27/%3E%3Ccircle cx=%2716%27 cy=%2717%27 r=%277%27 fill=%27%23ff9a5c%27/%3E%3C/svg%3E">
+<!--
+SUNDOWNING. Words, drawing and code made for this page; nothing sampled or borrowed except the typeface.
+Typeface: letters a-z of Newsreader, cut down and embedded here, under this licence:
+
+Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - in part or in whole - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
+<style>
+@font-face{font-family:"SD";src:url(data:font/woff2;base64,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) format("woff2");font-weight:400 700}
+html,body{margin:0;height:100%;background:#4b5654;overflow:hidden;overscroll-behavior:none}
+#wall{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#wall.held{cursor:grabbing}
+#rays{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .35s}
+#rays path{fill:none;stroke:#fff3dd;stroke-width:1.1;stroke-opacity:.66}
+#rays text{font-family:"SD",Georgia,serif;font-weight:540;fill:#fff0d2;font-kerning:none}
+#sun{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));width:min(300px,70vw);height:52px;transform:translateX(-50%);cursor:grab;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+#sun svg{width:100%;height:100%;overflow:visible;display:block;filter:drop-shadow(0 0 2px rgba(40,26,30,.55))}
+#sun path{fill:none;stroke:#fff1dc;stroke-opacity:.34;stroke-width:1}
+#sun circle{fill:#ffe9c4}
+#sun .halo{fill-opacity:.16}
+#sun:focus-visible path{stroke-opacity:.95;stroke-width:1.6}
+#text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.plain{overflow:auto!important;background:#efe4d3!important}
+.plain #wall,.plain #sun,.plain #rays{display:none}
+.plain #text{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font:400 20px/1.7 "SD",Georgia,serif;color:#2c2226;max-width:34em;margin:12vh auto;padding:0 24px}
+.plain #text section{margin:0 0 3em}.plain #text p{margin:0 0 1.6em}
+.plain #text .d{color:#8d4b3a;padding-left:2em}
+@media print{html,body{overflow:visible;background:#fff}#wall,#sun,#rays{display:none}#text{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font:14pt/1.6 "SD",Georgia,serif;color:#000}}
+</style>
+</head>
+<body>
+<canvas id="wall" aria-hidden="true"></canvas>
+<svg id="rays" aria-hidden="true"></svg>
+<div id="sun" role="slider" tabindex="0" aria-label="The sun. Left is noon, right is sundown." aria-valuemin="-60" aria-valuemax="100" aria-valuenow="0">
+<svg viewBox="0 0 300 52" aria-hidden="true"><path id="arc"/><circle class="halo" r="13"/><circle class="disc" r="5"/></svg></div>
+<main id="text"><h1>Sundowning</h1>
+<p>Each line is said twice with the same letters: once in the note left for whoever is sitting with her, and once at sundown, by her.</p>
+<section aria-label="Note 1">
+<p class="n">i moved her shoes. a hymn at one. tea at eight.<br>
+she may bite. it hurts. she hums. do not say no.<br>
+heating on. she is sad by ten. she will not know me.<br>
+fold the towels. a walk at ten. she fibs. hum.</p>
+<p class="d">my mother is at the gate and i have one shoe<br>
+this is not my house but those are my hands<br>
+be kind to the woman in the glass she is only new<br>
+but the note has walked off the wall miss</p>
+</section>
+<section aria-label="Note 2">
+<p class="n">he was a sailor. i am late. the doctor rings after ten.<br>
+she fell in may. bolt the shed. heating on. no oven.<br>
+a story after two. she hits. her knives are in the tin.<br>
+he died at noon. she shouts in bed. bolt the gate.</p>
+<p class="d">all the coats on the stairs are waiting for me dear<br>
+no somebody has left the evening on in the hall<br>
+so they have taken the stairs in for the winter sir<br>
+but no one has told the bees he is dead tonight</p>
+</section>
+<section aria-label="Note 3">
+<p class="n">so long a night. she hummed at one. i was there at dawn.<br>
+she had the key at one. i let nobody in. let us know.<br>
+i washed the tin. do have her photos. no more notes.</p>
+<p class="d">and the woman in the glass has gone without me dear<br>
+the bees think he is not dead only late you know<br>
+then the door is open and i have two shoes mother</p>
+</section>
+</main>
+<noscript><style>html,body{overflow:auto;background:#efe4d3}#wall,#sun,#rays{display:none}#text{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font:20px/1.7 Georgia,serif;color:#2c2226;max-width:34em;margin:12vh auto;padding:0 24px}</style></noscript>
+<script>
+"use strict";
+// Every shadow below belongs to the letter in front of it. A letter stands `h` in front of the
+// wall; the sun leans by `lean`; its shadow falls at x + h * lean. Nothing else moves the words.
+const POEM = [{"trace":[0,1],"lines":[["i moved her shoes / a hymn at one / tea at eight","my mother is at the gate and i have one shoe"],["she may bite / it hurts / she hums / do not say no","this is not my house but those are my hands"],["heating on / she is sad by ten / she will not know me","be kind to the woman in the glass she is only new"],["fold the towels / a walk at ten / she fibs / hum","but the note has walked off the wall miss"]]},{"trace":[3,9],"lines":[["he was a sailor / i am late / the doctor rings after ten","all the coats on the stairs are waiting for me dear"],["she fell in may / bolt the shed / heating on / no oven","no somebody has left the evening on in the hall"],["a story after two / she hits / her knives are in the tin","so they have taken the stairs in for the winter sir"],["he died at noon / she shouts in bed / bolt the gate","but no one has told the bees he is dead tonight"]]},{"trace":[2,10],"lines":[["so long a night / she hummed at one / i was there at dawn","and the woman in the glass has gone without me dear"],["she had the key at one / i let nobody in / let us know","the bees think he is not dead only late you know"],["i washed the tin / do have her photos / no more notes","then the door is open and i have two shoes mother"]]}];
+(async function () {
+const $ = s => document.querySelector(s), canvas = $('#wall'), sunEl = $('#sun');
+const plain = () => document.documentElement.classList.add('plain') || document.body.classList.add('plain');
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const Q = new URLSearchParams(location.search);            // ?at= and ?note= only exist for taking stills
+const gl = Q.has('flat') ? null : canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', preserveDrawingBuffer: Q.has('at') });
+const flat = gl ? null : canvas.getContext('2d');          // no graphics card: the same geometry, drawn by hand
+if (!gl && !flat) return plain();
+try { await Promise.race([document.fonts.load('500 40px SD', 'abc'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const mix = (a, b, t) => a + (b - a) * t;
+function rand(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------- letters: one atlas, holding each glyph sharp and progressively out of focus
+const WEIGHT = 540, EM = 92, CELL = 176, COLS = 6, PADX = 42, BASE = 118;
+const ABC = 'abcdefghijklmnopqrstuvwxyz', AW = 1056, AH = 880;
+function pen(size) { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.font = `${WEIGHT} ${size}px SD, Georgia, serif`; if ('fontKerning' in c) c.fontKerning = 'normal'; return c; }
+const meter = pen(200);
+function blur(src, w, h, r) {                                 // three box passes, close enough to a lens
+  let a = src, b = new Float32Array(src.length);
+  for (let pass = 0; pass < 3; pass++) for (let dir = 0; dir < 2; dir++) {
+    const n = dir ? h : w, m = dir ? w : h, st = dir ? w : 1, ln = dir ? 1 : w, k = 1 / (2 * r + 1);
+    for (let j = 0; j < m; j++) { let s = 0; const o = j * ln;
+      for (let i = -r; i < n; i++) { if (i + r < n) s += a[o + (i + r) * st]; if (i - r - 1 >= 0) s -= a[o + (i - r - 1) * st]; if (i >= 0) b[o + i * st] = s * k; } }
+    const t = a === src ? new Float32Array(src.length) : a; a = b; b = t;
+  }
+  return a;
+}
+function edt(f, w, h) {                                       // exact distance transform
+  const INF = 1e9, n = Math.max(w, h), d = new Float32Array(n), v = new Int16Array(n), z = new Float32Array(n + 1), g = new Float32Array(n);
+  const run = (off, st, len) => { for (let q = 0; q < len; q++) g[q] = f[off + q * st]; let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+    for (let q = 1; q < len; q++) { let s; do { const r = v[k]; s = (g[q] - g[r] + q * q - r * r) / (q - r) / 2; } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = INF; }
+    k = 0; for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; const r = v[k]; f[off + q * st] = g[r] + (q - r) * (q - r); } };
+  for (let x = 0; x < w; x++) run(x, w, h); for (let y = 0; y < h; y++) run(y * w, 1, w);
+}
+function atlas() {
+  const c = document.createElement('canvas'); c.width = CELL; c.height = CELL; const g = c.getContext('2d', { willReadFrequently: true });
+  g.font = `${WEIGHT} ${EM}px SD, Georgia, serif`; g.fillStyle = '#fff'; const out = new Uint8Array(AW * AH * 4), N = CELL * CELL;
+  for (let k = 0; k < 26; k++) {
+    g.clearRect(0, 0, CELL, CELL); g.fillText(ABC[k], PADX, BASE);
+    const px = g.getImageData(0, 0, CELL, CELL).data, a = new Float32Array(N), i = new Float32Array(N), o = new Float32Array(N);
+    for (let p = 0; p < N; p++) { const v = px[p * 4 + 3] / 255; a[p] = v; o[p] = v >= 1 ? 0 : v <= 0 ? 1e9 : Math.max(0, .5 - v) ** 2; i[p] = v >= 1 ? 1e9 : v <= 0 ? 0 : Math.max(0, v - .5) ** 2; }
+    edt(o, CELL, CELL); edt(i, CELL, CELL);
+    const b1 = blur(a, CELL, CELL, 1), b2 = blur(a, CELL, CELL, 4), b3 = blur(a, CELL, CELL, 9), ox = (k % COLS) * CELL, oy = Math.floor(k / COLS) * CELL;
+    for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL; x++) { const p = y * CELL + x, q = ((oy + y) * AW + ox + x) * 4;
+      out[q] = clamp(.5 + (Math.sqrt(i[p]) - Math.sqrt(o[p])) / 24) * 255; out[q + 1] = b1[p] * 255; out[q + 2] = b2[p] * 255; out[q + 3] = b3[p] * 255; }
+  }
+  return out;
+}
+
+// ---------- plaster: height field -> slope (rg), stain (b), fine tooth (a)
+function plaster(N = 512) {
+  const r = rand(11), H = new Float32Array(N * N), S = new Float32Array(N * N);
+  const octave = (dst, cells, amp) => { const g = new Float32Array(cells * cells).map(() => r() * 2 - 1);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * cells, v = y / N * cells, i = u | 0, j = v | 0; let a = u - i, b = v - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+      const i1 = (i + 1) % cells, j1 = (j + 1) % cells; dst[y * N + x] += amp * mix(mix(g[j * cells + i], g[j * cells + i1], a), mix(g[j1 * cells + i], g[j1 * cells + i1], a), b); } };
+  octave(H, 5, 3.4); octave(H, 11, 1.6); octave(H, 26, .42); octave(H, 64, .12); octave(H, 170, .05);
+  octave(S, 4, 1); octave(S, 9, .6); octave(S, 23, .35); octave(S, 90, .2);
+  for (let k = 0; k < 46; k++) {                              // trowel strokes
+    const cx = r() * N, cy = r() * N, an = r() * Math.PI, len = 40 + r() * 120, wd = 5 + r() * 16, am = (r() - .5) * 1.1, ca = Math.cos(an), sa = Math.sin(an);
+    for (let y = -150; y < 150; y++) for (let x = -150; x < 150; x++) { const u = (x * ca + y * sa) / len, v = (-x * sa + y * ca + u * u * 22) / wd; const e = Math.exp(-u * u * 4 - v * v * 2); if (e > .02) H[(Math.floor(cy + y) + N) % N * N + (Math.floor(cx + x) + N) % N] += am * e; }
+  }
+  const out = new Uint8Array(N * N * 4), F = H.slice();       // soften, wrapping at the edges so the tile has no seam
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let t = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) t += F[(y + j + N) % N * N + (x + i + N) % N]; H[y * N + x] = t / 9; }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const p = y * N + x, dx = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N], dy = H[(y + 1) % N * N + x] - H[(y + N - 1) % N * N + x];
+    out[p * 4] = clamp(.5 + dx * 1.9) * 255; out[p * 4 + 1] = clamp(.5 + dy * 1.9) * 255; out[p * 4 + 2] = clamp(.5 + S[p] * .3) * 255; out[p * 4 + 3] = r() * 255; }
+  return out;
+}
+
+// ---------- the tree outside, drawn once per season. Three depths of it, in r, g, b.
+const TN = 768;
+function tree(kind) {                                          // 0 full leaf, 1 mostly fallen, 2 bare
+  const N = TN, K = N / 512, out = new Uint8Array(N * N * 4).fill(255), full = [1, .30, 0][kind];
+  for (let layer = 0; layer < 3; layer++) {
+    const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }), r = rand(SEEDS[layer]);
+    g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.scale(K, K); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
+    const leaf = (x, y, a, s) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.beginPath(); g.moveTo(-3, 0); g.lineTo(0, 0); g.bezierCurveTo(5, -8, 17, -8, 29, 0); g.bezierCurveTo(17, 7, 5, 7, 0, 0); g.lineWidth = 1; g.stroke(); g.fill(); g.restore(); };
+    // a twig carries leaves in pairs and one at the tip, so the edge of the tree reads as leaves
+    const twig = (x, y, a, len) => { const n = 4 + (r() * 3 | 0), bend = (r() - .5) * .16; let side = 1;
+      for (let i = 0; i < n; i++) { const X = x + Math.cos(a) * len / n, Y = y + Math.sin(a) * len / n; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); x = X; y = Y; a += bend;
+        for (side = -1; side < 2; side += 2) { const keep = r(), sp = .75 + r() * .4, sz = .62 + r() * .42; if (keep < full * .86) leaf(x, y, a + side * sp, sz); } }
+      if (r() < full + .05 * (full > 0)) leaf(x, y, a, .9); };
+    const bough = (x, y, a, len, w, d, curl) => { const n = 9; for (let i = 0; i < n; i++) { const X = x + Math.cos(a) * len / n, Y = y + Math.sin(a) * len / n; g.lineWidth = w * (1 - i / n * .6); g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); x = X; y = Y; a += curl + (r() - .5) * .22;
+        if (i > 0) { const s = i % 2 ? 1 : -1; if (d && r() < .5) bough(x, y, a + s * (.5 + r() * .4), len * (.36 + r() * .2), w * .5, d - 1, -curl * .5 * s); else if (r() < .8) twig(x, y, a + s * (.55 + r() * .5), len * (.17 + r() * .10) + 14); } }
+      twig(x, y, a, 44); };
+    if (layer === 0) { bough(-14, 62, -.12, 310, 6.5, 1, .028); bough(-14, 128, .12, 92, 3.5, 0, .05); }
+    if (layer === 1) { bough(526, 40, 2.72, 250, 7, 1, -.02); bough(526, 230, 2.62, 105, 4, 0, .03); }
+    if (layer === 2) { bough(526, 500, 3.42, 300, 9, 1, .015); bough(-14, 430, -.42, 120, 5, 0, .05); }
+    const px = g.getImageData(0, 0, N, N).data, a = new Float32Array(N * N); for (let p = 0; p < N * N; p++) a[p] = px[p * 4] / 255;
+    const b = blur(a, N, N, [1, 5, 11][layer]); for (let p = 0; p < N * N; p++) out[p * 4 + layer] = 255 - b[p] * 255;
+  }
+  return out;
+}
+const SEEDS = [3, 8, 21];
+
+// ---------- gl plumbing
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
+const prog = (v, f, attrs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); attrs.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+  const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+const tex = (w, h, data, rep, mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, rep ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  if (mip) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
+
+const HP = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+// letters, drawn twice: once as shadows into a light mask, once as glass
+const LV = `attribute vec2 q;attribute vec4 a;attribute vec2 b; // corner | x,y,h,glyph | seed,-
+uniform vec2 res,light,par,ln;uniform float cam,size,pass,vex;uniform vec3 zm;varying vec2 uv;varying float soft,hh,sd;
+void main(){float h=a.z;vec2 p=a.xy;float grow=1.;
+ if(pass<.5){p+=light*h;grow=1.+.03*h*length(ln);}else p+=par*h;
+ vec2 c=vec2(${(CELL / EM).toFixed(5)})*q-vec2(${(PADX / EM).toFixed(5)},${(BASE / EM).toFixed(5)});
+ p+=c*size*grow;hh=h;sd=b.x;
+ soft=pass<.5?clamp(h*length(ln)*1.1+vex,0.,3.):0.;
+ float col=mod(a.w,${COLS}.),row=floor(a.w/${COLS}.);
+ uv=(vec2(col,row)+q)*${CELL}./vec2(${AW}.,${AH}.);
+ vec2 n=((p-vec2(cam,0.)-zm.yz)*zm.x+zm.yz)/res*2.-1.;gl_Position=vec4(n.x,-n.y,0.,1.);}`;
+const SF = HP + `uniform sampler2D atlas;uniform vec2 ln;uniform float depth,px;varying vec2 uv;varying float soft,hh,sd;
+float ink(vec2 o){vec4 t=texture2D(atlas,uv+o);float s=smoothstep(.5-px*.55,.5+px*.55,t.r);
+ return soft<1.?mix(s,t.g,soft):soft<2.?mix(t.g,t.b,soft-1.):mix(t.b,t.a,soft-2.);}
+void main(){vec2 d=ln*hh*vec2(2.1/${AW}.,2.1/${AH}.);       // glass bends red least, blue most
+ vec3 k=vec3(ink(-d),ink(vec2(0.)),ink(d));
+ gl_FragColor=vec4(1.-k*depth,1.);}`;
+const GF = HP + `uniform sampler2D atlas;uniform vec2 ln;uniform vec3 glint,body;uniform float show,px;varying vec2 uv;varying float soft,hh,sd;
+float cov(vec2 o){return smoothstep(.5-px*.55,.5+px*.55,texture2D(atlas,uv+o).r);}
+void main(){vec2 L=normalize(vec2(-.6-ln.x*1.2,-.8))*px*24.*vec2(1./${AW}.,1./${AH}.);
+ float c=cov(vec2(0.)),hi=clamp(c-cov(L*.95),0.,1.),lo=clamp(c-cov(-L*.95),0.,1.),wide_=clamp(c-cov(L*2.2),0.,1.);
+ float tw=.72+.28*sin(sd*40.+ln.x*9.+hh*7.);
+ vec3 col=glint*(hi*tw*(.42+.48*min(1.,length(ln)*4.))+wide_*.09+c*.03);float al=c*.05+lo*.34;
+ gl_FragColor=vec4(col+body*al,al)*show;}`;
+const WF = HP + `uniform sampler2D plasterT,treeA,shade;uniform vec2 res,light;uniform float cam,dpr,time,sway,night,rows,lift;
+uniform vec4 win;uniform vec3 sun,amb,wallc,zm;varying vec2 v;
+float bar(float x,float w,float s){return smoothstep(w-s,w+s,abs(x));}
+void main(){vec2 p=(v*res-zm.yz)/zm.x+zm.yz+vec2(cam,0.);
+ vec4 a=texture2D(plasterT,p/760.),b=texture2D(plasterT,p/2130.+.37),f=texture2D(plasterT,p/197.);
+ vec2 slope=(a.rg-.5)*.50+(b.rg-.5)*.62+(f.rg-.5)*.09;
+ float rake=dot(slope,light*vec2(1.,1.));
+ // window: carry the point back along the light to the pane it came through
+ vec2 q=(p-win.xy)/win.zw;q.y+=q.x*.10*light.x;q.x/=1.+.10*abs(light.x);
+ vec2 wob=vec2(texture2D(plasterT,q*.035+.1).b-.5,texture2D(plasterT,q*.041+.6).b-.5)*vec2(.035,.05);
+ vec2 w=q+wob;float s=.020+.028*length(light);
+ float m=(1.-smoothstep(1.-s,1.+s,abs(w.x)))*(1.-smoothstep(1.-s*1.5,1.+s*1.5,abs(w.y)));
+ float cols=bar(w.x,.007,.010+s*.55);
+ float bars=bar(w.y-rows,.008,.012+s*.7);
+ m*=mix(1.,cols*bars,.62);
+ float old=texture2D(plasterT,q*vec2(.16,.05)+.2).b;m*=.90+.22*(old-.35);
+ // tree, three depths, each moving with its own wind
+ vec2 t=q*vec2(.44,.42)+vec2(.5,.565+lift);vec2 wd=vec2(sin(time*.7+t.y*3.),cos(time*.53+t.x*4.))*sway;
+ vec3 A=vec3(texture2D(treeA,t+wd*.010).r,texture2D(treeA,t+wd.yx*.015+.004*sin(time*1.7)*sway).g,texture2D(treeA,t-wd*.02).b);
+ vec3 T=1.-(1.-A)*vec3(.88,.62,.40);
+ float leaf=T.r*T.g*T.b;m*=leaf;
+ vec3 sh=texture2D(shade,v*vec2(1.,-1.)+vec2(0.,1.)).rgb;
+ float stain=(a.b-.5)*.10+(b.b-.5)*.14+(f.a-.5)*.030;
+ vec3 alb=wallc*(1.+stain);
+ vec2 vg=(v-.5);float fall=(1.-dot(vg,vg)*.45)*(.70+.46*exp(-dot(q*vec2(.62,.55),q*vec2(.62,.55))*.55));
+ vec3 bounce=sun*(.10*exp(-dot(q,q)*.30)+.035*exp(-dot(q,q)*.06))*(1.-.55*abs(light.x));
+ vec3 c=alb*((amb*fall+bounce)*(1.+slope.y*-.35)*mix(vec3(1.),sh,.62*(1.-night))+sun*m*sh*(1.+rake*1.25+slope.y*.10));
+ c=c/(1.+c*.12)*1.12;
+ c+=(texture2D(plasterT,v*res*dpr/512.).a-.5)/170.;
+ gl_FragColor=vec4(c,1.);}`;
+let S, G, W;
+if (gl) try { S = prog(LV, SF, ['q', 'a', 'b']); G = prog(LV, GF, ['q', 'a', 'b']); W = prog('attribute vec2 q;varying vec2 v;void main(){v=vec2(q.x,1.-q.y);gl_Position=vec4(q*2.-1.,0.,1.);}', WF, ['q']); }
+catch (e) { console.error(e); return plain(); }
+const quad = gl && gl.createBuffer(); if (gl) gl.bindBuffer(gl.ARRAY_BUFFER, quad), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+const T = { trees: [null, null, null] }; if (gl) { T.atlas = tex(AW, AH, atlas()); T.plaster = tex(512, 512, plaster(), true, true); }
+const treeFor = k => T.trees[k] || (T.trees[k] = gl ? tex(TN, TN, tree(k)) : pane(k));
+const fbo = gl && gl.createFramebuffer(); let mask = null;
+
+// ---------- without webgl: light is a stencil, and each letter cuts its shape out of it
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+function pane(kind) { const t = tree(kind), im = new ImageData(TN, TN), c = cv(TN, TN);
+  for (let p = 0; p < TN * TN; p++) { const d = [.88, .62, .40].reduce((m, v, i) => m * (1 - (1 - t[p * 4 + i] / 255) * v), 1); im.data[p * 4] = im.data[p * 4 + 1] = im.data[p * 4 + 2] = 255; im.data[p * 4 + 3] = d * 255; }
+  c.getContext('2d').putImageData(im, 0, 0); return c; }
+let light = null, sill = null, grain = null;
+function drawFlat(b, C, warm, sun, amb, sx, sy, cam, zm, leafy) {
+  const { w, h, dpr } = view, W2 = canvas.width, H2 = canvas.height, rgb = (c, a = 1) => `rgba(${c.map(v => Math.round(clamp(v / (1 + v * .12) * 1.12) * 255))},${a})`, day = 1 - dark, k = dpr * zm[0], ox = (zm[1] * (1 - zm[0]) - cam * zm[0]) * dpr, oy = zm[2] * (1 - zm[0]) * dpr;
+  if (!light || light.width !== W2 || light.height !== H2) light = cv(W2, H2);
+  if (!grain) { const d = plaster(256), im = new ImageData(256, 256); for (let p = 0; p < 65536; p++) { const v = (d[p * 4] - 128) * .5 + (d[p * 4 + 2] - 128) * .5; im.data[p * 4] = im.data[p * 4 + 1] = im.data[p * 4 + 2] = v > 0 ? 255 : 0; im.data[p * 4 + 3] = Math.abs(v) * .13; } grain = cv(256, 256); grain.getContext('2d').putImageData(im, 0, 0); }
+  // the pane: tree, glazing bars and soft edges, kept as transparency
+  if (!sill || sill.of !== leafy || sill.bar !== b.bar) { sill = cv(560, 560); sill.of = leafy; sill.bar = b.bar; const g = sill.getContext('2d'); g.drawImage(leafy, TN * .06, TN * Math.min(.16, .145 + b.lift), TN * .88, TN * .84, 0, 0, 560, 560);
+    g.globalCompositeOperation = 'destination-out'; for (const [x, y, ww, hh] of [[275, 0, 9, 560], [0, 280 + 280 * b.bar - 4, 560, 8]]) { const q = ww < hh ? g.createLinearGradient(x, 0, x + ww, 0) : g.createLinearGradient(0, y, 0, y + hh); q.addColorStop(0, '#0000'); q.addColorStop(.5, '#0009'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(x, y, ww, hh); }
+    for (let i = 0; i < 4; i++) { g.save(); g.translate(280, 280); g.rotate(i * Math.PI / 2); const q = g.createLinearGradient(0, -280, 0, -266); q.addColorStop(0, '#000'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(-280, -280, 560, 14); g.restore(); } }
+  const g = light.getContext('2d'), [cx, cy, hw, hh] = [b.win[0] + sx, b.win[1] + sy * .6 - h * .012 * warm, b.win[2] * (1 + .10 * Math.abs(lean)), b.win[3]];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W2, H2);
+  g.setTransform(k, -.10 * lean * b.win[3] / b.win[2] * k, 0, k, cx * k + ox, cy * k + oy); g.drawImage(sill, -hw, -hh, hw * 2, hh * 2);
+  g.setTransform(k, 0, 0, k, ox, oy); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.93)'; g.font = `540 ${b.size}px SD, Georgia, serif`;
+  for (let i = 0; i < b.raw.length; i += 6) { const a = b.raw; g.fillText(ABC[a[i + 3]], a[i] + sx * a[i + 2], a[i + 1] + sy * a[i + 2]); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = rgb(sun.map((v, i) => v * C.wall[i])); g.fillRect(0, 0, W2, H2);
+  const o = flat; o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; const v = o.createRadialGradient(W2 / 2, H2 / 2, 0, W2 / 2, H2 / 2, Math.hypot(W2, H2) / 2); v.addColorStop(0, rgb(amb.map((x, i) => x * C.wall[i]))); v.addColorStop(1, rgb(amb.map((x, i) => x * C.wall[i] * .72))); o.fillStyle = v; o.fillRect(0, 0, W2, H2);
+  o.globalCompositeOperation = 'lighter'; o.drawImage(light, 0, 0); o.globalCompositeOperation = 'source-over';
+  o.setTransform(k, 0, 0, k, ox, oy); o.font = g.font; o.fillStyle = `rgba(0,0,0,${.5 * day})`; for (let i = 0; i < b.raw.length; i += 6) { const a = b.raw; o.fillText(ABC[a[i + 3]], a[i] + sx * a[i + 2], a[i + 1] + sy * a[i + 2]); }
+  o.setTransform(k * 2.6, 0, 0, k * 2.6, ox, oy); o.fillStyle = o.createPattern(grain, 'repeat'); o.fillRect(-ox / k / 2.6, -oy / k / 2.6, W2 / k / 2.6 + 1, H2 / k / 2.6 + 1);
+  o.setTransform(k, 0, 0, k, ox, oy); o.font = g.font; o.lineWidth = .7; o.strokeStyle = rgb(sun.map(x => x + .25), (.20 + .16 * Math.min(1, Math.abs(lean) * 4)) * fade * (.35 + .65 * day));
+  for (let i = 0; i < b.raw.length; i += 6) { const a = b.raw; o.strokeText(ABC[a[i + 3]], a[i] + par[0] * 7 * a[i + 2], a[i + 1] + par[1] * 5 * a[i + 2]); }
+}
+
+// ---------- setting the type
+const adv = (s) => meter.measureText(s).width / 200;
+let GAP = .95;                                              // the breath between two instructions, in ems
+function places(line) {                                        // x of every letter, in ems
+  const out = []; let x = 0, w = 0;
+  line.split('/').forEach((part, n) => { part = part.trim(); if (n) { x += GAP; w++; } for (let i = 0; i < part.length; i++) if (part[i] === ' ') w++; else out.push({ c: part[i], w, x: x + adv(part.slice(0, i + 1)) - adv(part[i]) }); x += adv(part); });
+  out.width = x; return out;
+}
+let NOTES; const compose = () => NOTES = [...POEM, { lines: [] }].map(st => ({ ...st, set: st.lines.map(([day, eve]) => { const d = places(day), e = places(eve), pairs = [];
+  // first a with first a, second with second: the shortest walk that spends every letter once
+  for (const c of ABC) { const A = d.filter(o => o.c === c), B = e.filter(o => o.c === c); if (A.length !== B.length) throw Error('not an anagram: ' + day); A.forEach((o, i) => pairs.push({ c, from: o.x, to: B[i].x, w: o.w, W: B[i].w })); }
+  return { pairs, w: Math.max(d.width, e.width) }; }) }));
+
+let view = {}, bufs = [], ease = 1;
+function layout() {
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, w * h > 3e6 ? 1.25 : w * h > 1.6e6 ? 1.5 : w * h < 5e5 ? 2.5 : 2) * ease;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  if (gl) { if (mask) gl.deleteTexture(mask); mask = tex(canvas.width, canvas.height, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mask, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  const wide = w > 820 && w > h * 1.05; view = { w, h, dpr, wide };
+  if (gl) bufs.forEach(b => gl.deleteBuffer(b.b)); GAP = wide ? .85 : .64; compose();
+  bufs = NOTES.map(n => {
+    const widest = Math.max(...(n.set.length ? n : NOTES[0]).set.map(l => l.w)), rows = n.set.length || 3;
+    const room = wide ? w * .39 : Math.min(w - 26, 640), size = Math.min(room / widest, h * (wide ? .74 : .62) / (rows * 1.95), 50);
+    const colw = widest * size, lead = Math.min(size * (wide ? 2.25 : 2.35), h * .74 / rows);
+    const x0 = wide ? w * .5 - colw - w * .033 : (w - colw) / 2, D = wide ? colw + w * .066 : x0 + colw + 10;
+    const who = [];
+    const y0 = h * (wide ? .485 : .455) - (rows - 1) * lead / 2 + size * .25, a = [], r = rand(5);
+    n.set.forEach((l, i) => l.pairs.forEach(p => { const x = x0 + p.from * size, X = x0 + D + p.to * size, sd = r(); a.push(x, y0 + i * lead, (X - x) / D, ABC.indexOf(p.c), sd, 0); who.push([i, p.w, p.W]); }));
+    const b = gl && gl.createBuffer(); if (gl) gl.bindBuffer(gl.ARRAY_BUFFER, b), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a.flatMap((_, i) => i % 6 ? [] : [0, 1, 2, 2, 1, 3].flatMap(k => [k & 1, k >> 1, ...a.slice(i, i + 6)]))), gl.STATIC_DRAW);
+    const padX = wide ? Math.min(w * .045, 80) : 34, padY = Math.max(lead * 1.2, h * .37 - (rows - 1) * lead / 2);
+    return { b, lift: 0, who, raw: a, n: a.length, size, D, rows, bar: -((rows - 1) / 2 + 1.12) * lead / ((rows - 1) * lead / 2 + padY), win: [x0 + colw / 2, y0 - size * .25 + (rows - 1) * lead / 2, colw / 2 + padX, (rows - 1) * lead / 2 + padY], pan: wide ? 0 : D };
+  });
+  bufs.forEach(b => { b.lift = clamp((b.win[2] / b.win[3] - 1.15) * .12, 0, .13); if (wide) return;
+    // a narrow screen cannot hold both readings, so once each sundown the eye steps back from the wall for one word: the chosen one, or the longest whose letters and shadows fit in one look
+    const tr = NOTES[bufs.indexOf(b)].trace || [], mine = o => +(b.who[o.i][0] === tr[0] && b.who[o.i][2] === tr[1]);
+    const seen = {}; b.who.forEach(([l, , W], i) => { const k = i * 6, a = b.raw, o = seen[l + ' ' + W] = seen[l + ' ' + W] || { i, n: 0, x0: 1e9, x1: 0 }; o.n++; o.x0 = Math.min(o.x0, a[k]); o.x1 = Math.max(o.x1, a[k] + b.D * a[k + 2] + b.size * .6); });
+    b.peek = Object.values(seen).filter(o => (!b.who[o.i][0] || b.who[o.i][0] === b.rows - 1) && o.x1 - o.x0 < (w - 28) / .67).sort((p, q) => mine(q) - mine(p) || q.n - p.n || (p.x1 - p.x0) - (q.x1 - q.x0))[0]; if (b.peek) { const o = b.peek; o.cam = (o.x0 + o.x1 - w) / 2; o.zoom = Math.min(1, (w - 28) / (o.x1 - o.x0)); }
+  });
+}
+
+// ---------- light through one day. lean: -1 morning, 0 noon, 1 sundown
+const SEASON = [
+  { noon: [.86, .725, .60], dusk: [1.10, .56, .25], ambN: [.268, .335, .372], ambD: [.235, .165, .235], wall: [.93, .895, .82] },
+  { noon: [.84, .70, .50], dusk: [1.08, .49, .21], ambN: [.285, .305, .335], ambD: [.195, .15, .225], wall: [.93, .865, .78] },
+  { noon: [.66, .69, .735], dusk: [.96, .64, .43], ambN: [.285, .325, .41], ambD: [.150, .165, .265], wall: [.90, .895, .885] }];
+const NIGHT = [.055, .065, .125], mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+const par = [0, 0], parTo = [0, 0];
+let fade = 1, note = clamp(+(Q.get('note') || 1) - 1, 0, POEM.length), lean = -.06, dark = 0, held = false, t0 = 0, clock = 0, wait = 0, phase = 'day';
+
+function bind(P, b) { gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, b.b); [0, 1, 2].forEach(i => gl.enableVertexAttribArray(i)); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 8); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 32, 24); }
+const slot = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
+function draw() {
+  const leafy = treeFor(Math.min(note, 2)), b = bufs[note], { w, h, dpr } = view, C = SEASON[Math.min(note, 2)], d = Math.abs(lean), warm = smooth(.12, 1, d);
+  // the sun's path is an arc, so between noon and sundown the shadows also dip
+  const dip = Math.sin(clamp(d, 0, 1) * Math.PI) * .15 * Math.sign(lean), sx = lean * b.D, sy = dip * b.D;
+  const back = b.peek ? smooth(0, 1, look) : 0, cam = mix(smooth(.05, .95, lean) * b.pan - smooth(.05, .95, -lean) * b.pan * .4, b.peek ? b.peek.cam : 0, back) + par[0] * 3, zoom = b.peek ? mix(1, b.peek.zoom, back) : 1, zm = [zoom, w / 2, b.win[1]];
+  const day = 1 - dark, sun = mix3(C.noon, C.dusk, warm).map(v => v * day * (1 - .06 * warm)), amb = mix3(NIGHT, mix3(C.ambN, C.ambD, warm), day);
+  if (flat) { drawFlat(b, C, warm, sun, amb, sx, sy, cam, zm, leafy); hand(); return rays(b, sx, sy, cam, zm); }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+  bind(S, b); gl.uniform2f(S.u.res, w, h); gl.uniform2f(S.u.light, sx, sy); gl.uniform1f(S.u.cam, cam); gl.uniform3fv(S.u.zm, zm); gl.uniform1f(S.u.size, b.size); gl.uniform1f(S.u.pass, 0); gl.uniform1f(S.u.depth, .95); gl.uniform1f(S.u.px, EM / (b.size * dpr * zoom) / 24); slot(S.u.atlas, 0, T.atlas);
+  // softness is judged in leans, not pixels
+  gl.uniform2f(S.u.ln, lean, dip); gl.uniform1f(S.u.vex, dark * 1.6); gl.drawArrays(gl.TRIANGLES, 0, b.n);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND);
+  gl.useProgram(W.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad); [1, 2].forEach(i => gl.disableVertexAttribArray(i)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform2f(W.u.res, w, h); gl.uniform2f(W.u.light, lean, dip); gl.uniform1f(W.u.cam, cam); gl.uniform3fv(W.u.zm, zm); gl.uniform1f(W.u.dpr, dpr); gl.uniform1f(W.u.time, clock); gl.uniform1f(W.u.sway, still.matches ? 0 : 1); gl.uniform1f(W.u.rows, b.bar); gl.uniform1f(W.u.lift, b.lift); gl.uniform1f(W.u.night, dark);
+  gl.uniform4f(W.u.win, b.win[0] + sx, b.win[1] + sy * .6 - h * .012 * warm, b.win[2], b.win[3]); gl.uniform3fv(W.u.sun, sun); gl.uniform3fv(W.u.amb, amb); gl.uniform3fv(W.u.wallc, C.wall);
+  slot(W.u.plasterT, 0, T.plaster); slot(W.u.treeA, 1, leafy); slot(W.u.shade, 3, mask); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  bind(G, b); gl.uniform2f(G.u.res, w, h); gl.uniform2f(G.u.light, 0, 0); gl.uniform2f(G.u.ln, lean, dip); gl.uniform1f(G.u.px, EM / (b.size * dpr * zoom) / 24); gl.uniform2f(G.u.par, par[0] * 7, par[1] * 5); gl.uniform1f(G.u.cam, cam); gl.uniform3fv(G.u.zm, zm); gl.uniform1f(G.u.size, b.size); gl.uniform1f(G.u.pass, 1);
+  const gl_ = mix3([.62, .70, .95], sun.map(v => v + .1), day); gl.uniform3fv(G.u.glint, gl_.map(v => v * mix(.30, mix(1, .80, warm), day))); gl.uniform3fv(G.u.body, amb.map(v => v * .5)); gl.uniform1f(G.u.show, fade); slot(G.u.atlas, 0, T.atlas); gl.drawArrays(gl.TRIANGLES, 0, b.n);
+  hand(); rays(b, sx, sy, cam, zm);
+}
+function hand() {
+  const sxp = 150 + clamp(lean, -1, 1) * 140, k = clamp(lean, -1, 1), sy_ = 8 + 34 * k * k + dark * 14;
+  discs.forEach(c => { c.setAttribute('cx', sxp); c.setAttribute('cy', sy_); c.style.opacity = 1 - dark; });
+}
+
+// ---------- point at a word and see where its letters are standing
+const web = $('#rays'), NS = 'http://www.w3.org/2000/svg', strands = Array.from({ length: 12 }, () => ['path', 'text'].map(n => web.appendChild(document.createElementNS(NS, n))));
+let finger = null, asked = -9, picked = null, rest = 0;
+function rays(b, sx, sy, cam, zm) {
+  const px = x => (x - zm[1]) * zm[0] + zm[1], py = y => (y - zm[2]) * zm[0] + zm[2];
+  const a = b.raw, near = finger && (held || clock - asked < 6) && dark < .5, S = b.size; let best = null, bd = 1;
+  if (near) for (let i = 0; i < b.who.length; i++) { const k = i * 6, h = a[k + 2];
+    for (const eve of [1, 0]) { const x = a[k] + (eve ? sx * h : 0) - cam + S * .22, y = a[k + 1] + (eve ? sy * h : 0) - S * .22, q = Math.hypot((finger[0] - x) / (S * .62), (finger[1] - y) / (S * .8)); if (q < bd) { bd = q; best = [i, eve]; } } }
+  picked = best;
+  if (!best && rest > 2.2 && rest < 6 && view.wide && NOTES[note].trace) { const [l, wd] = NOTES[note].trace; const i = b.who.findIndex(o => o[0] === l && o[2] === wd); if (i >= 0) best = [i, 1]; }   // once each sundown, one word shows its working
+  if (!best && b.peek && look > .85) best = [b.peek.i, 1];
+  web.style.opacity = best ? 1 : 0; if (!best) return;
+  const [line, w, W] = b.who[best[0]], s = S * zm[0]; let n = 0;
+  b.who.forEach((o, i) => { if (o[0] !== line || (best[1] ? o[2] !== W : o[1] !== w) || n >= strands.length) return;
+    const k = i * 6, h = a[k + 2], gx = px(a[k] - cam + par[0] * 7 * h), gy = py(a[k + 1] + par[1] * 5 * h), X = px(a[k] + sx * h - cam), Y = py(a[k + 1] + sy * h), [ln, glass] = strands[n++], c = ABC[a[k + 3]], half = adv(c) * s / 2;
+    const L = Math.hypot(X - gx, Y - gy), x1 = gx + half, x2 = X + half, up = line < b.rows / 2, y1 = gy + s * (up ? -.62 : .2), y2 = Y + s * (up ? -.62 : .2);   // arcs leave by the nearer edge of the note
+    ln.setAttribute('d', L < s * .8 ? '' : `M${x1} ${y1}Q${(x1 + x2) / 2} ${up ? Math.min(y1, y2) - L * .17 : Math.max(y1, y2) + L * .17} ${x2} ${y2}`);
+    glass.textContent = c; glass.setAttribute('x', gx); glass.setAttribute('y', gy); glass.setAttribute('font-size', s); });
+  strands.forEach((q, i) => q.forEach(e => e.style.display = i < n ? '' : 'none'));
+}
+const discs = [...document.querySelectorAll('#sun circle')]; $('#arc').setAttribute('d', 'M10 42 Q150 -26 290 42');
+
+// ---------- time. The sun waits at noon, hurries across the afternoon, and waits at the edge.
+const HOLD = .0025;
+let visits = 0, rush = false, look = 0, back = false;
+const linger = () => !NOTES[note].set.length ? .8 : view.wide ? 11 : 15;   // seconds at sundown
+function pace(x) {
+  const empty = !NOTES[note].set.length, noon = empty ? .9 : visits ? 8 : 2, creep = 2 * HOLD / noon;
+  if (rush) return x < .8 ? .55 : .02 + .53 * smooth(0, .22, 1 - x);
+  if (Math.abs(x) <= HOLD) return creep;
+  if (x >= .992) return Math.max(0, 1.0002 - x) * 4;                // settle, and stay settled: a letter a pixel out is a misprint
+  const ease = creep + (Math.abs(x) - HOLD) * 5;
+  if (x < 0) return Math.min(ease, .022 + .34 * smooth(HOLD, .24, -x));
+  return Math.min(ease, .027 + .43 * smooth(HOLD, .20, x) * smooth(0, .34, 1.02 - x));
+}
+function next() { note = (note + 1) % NOTES.length; visits++; phase = 'day'; rush = false; }
+function step(dt) {
+  clock += dt;
+  for (let i = 0; i < 2; i++) par[i] += (parTo[i] - par[i]) * Math.min(1, dt * 2.5);
+  look = clamp(look + (!held && rest > 6.5 && rest < 11.6 ? dt : -dt * (held ? 3 : 1)) / 1.4);
+  if (still.matches) look = back && lean > .994 ? 1 : 0;      // no gliding for those who asked for none: the same views, as stills
+  if (held || still.matches) { rest = still.matches && !held && view.wide && lean > .994 ? 3 : 0; dark = Math.max(0, dark - dt * 2); fade = Math.min(1, fade + dt * 2); return; }
+  rest = lean > .994 && phase === 'day' ? rest + dt : 0;
+  if (picked && lean > .97 && phase === 'day') return;          // someone is reading
+  if (phase === 'day') {
+    dark = Math.max(0, dark - dt * .62); fade = Math.min(1, fade + dt * .9); lean += dt * pace(lean);
+    if (rush && lean > .994) rush = false;
+    if (rest >= linger()) phase = 'night';
+  } else {
+    dark = Math.min(1, dark + dt * .46); lean += dt * .02; if (dark > .6) fade = Math.max(0, fade - dt * 1.3);
+    if (dark >= 1 && fade <= 0) { wait += dt; if (wait > .4) { next(); lean = -.46; wait = 0; announce(); } }
+  }
+}
+const announce = () => { sunEl.setAttribute('aria-valuenow', Math.round(clamp(lean, -1, 1) * 100)); sunEl.setAttribute('aria-valuetext', lean > .8 ? 'sundown' : lean > .2 ? 'afternoon' : lean > -.2 ? 'noon' : 'morning'); };
+let last = 0, slow = 0, seen = 0;
+function govern(dt) { if (++seen < 20 || dt >= .1) return; slow = slow * .95 + (dt > .029 ? .05 : 0); if (slow > .6 && view.dpr * .8 > .95) { ease *= .8; slow = 0; seen = 0; layout(); } }
+function frame(now) { const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; step(dt); draw(); govern(dt); requestAnimationFrame(frame); }
+
+// ---------- the reader can hold the sun. It goes down anyway when they let go.
+let grab = null;
+const down = (e, scale) => { if (e.button) return; grab = { x: e.clientX, lean: clamp(lean, -1, 1), scale, id: e.pointerId }; held = true; wait = 0; rush = false; grab.night = phase === 'night'; phase = 'day'; finger = [e.clientX, e.clientY]; asked = clock; e.currentTarget.setPointerCapture(e.pointerId); canvas.classList.add('held'); };
+const move = e => { if (grab && e.pointerId === grab.id) { const dx = e.clientX - grab.x; if (Math.abs(dx) > 5) grab.moved = true; if (grab.moved) { lean = clamp(grab.lean + dx / grab.scale(), -.6, 1); announce(); } }
+  finger = [e.clientX, e.clientY]; asked = clock;
+  if (e.pointerType === 'mouse') { parTo[0] = e.clientX / view.w * 2 - 1; parTo[1] = e.clientY / view.h * 2 - 1; } };
+const up = e => { if (grab && e.pointerId === grab.id) { const tap = !grab.moved && e.type === 'pointerup'; held = false; canvas.classList.remove('held'); if (e.pointerType !== 'mouse') finger = null; if (tap) onward(grab.night); grab = null; } };
+function onward(night) { if (still.matches) { if (lean < .5) lean = 1; else if (bufs[note].peek && !back) back = true; else { next(); lean = 0; back = false; } } else if (night || lean > .9) { phase = 'night'; lean = Math.max(lean, 1); } else rush = true; announce(); }
+for (const [el, f] of [[canvas, () => view.wide ? bufs[note].D : view.w * .8], [sunEl, () => sunEl.clientWidth * .467]]) {
+  el.addEventListener('pointerdown', e => down(e, f)); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); }
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = { ArrowLeft: -.05, ArrowDown: -.05, ArrowRight: .05, ArrowUp: .05, Home: -9, End: 9 }[e.key]; if ([' ', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); return onward(phase === 'night'); } if (!k) return; e.preventDefault(); if (phase === 'night') phase = 'day'; wait = 0; rush = false; lean = Math.abs(k) > 1 ? (k > 0 ? 1 : 0) : clamp(lean + k, -.6, 1); announce(); });
+canvas.addEventListener('pointerleave', () => { if (!grab) finger = null; });
+addEventListener('resize', () => { layout(); draw(); });
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); const t = setTimeout(plain, 4000); canvas.addEventListener('webglcontextrestored', () => { clearTimeout(t); location.reload(); }); });
+layout();
+if (Q.has('log')) window.poem = { get s() { return { lean, dark, fade, note, phase, ease, clock, look }; } };
+if (Q.has('x')) { finger = [+Q.get('x'), +Q.get('y')]; asked = 0; }
+if (Q.has('rest')) rest = +Q.get('rest'), look = rest > 7.9 && rest < 11.6 ? 1 : 0;
+if (Q.has('at')) { web.style.transition = canvas.style.transition = 'none'; canvas.style.opacity = 1; lean = +Q.get('at'); dark = +(Q.get('dark') || 0); clock = 3; draw(); document.title = 'ready'; return; }
+if (still.matches) lean = 0;
+announce(); requestAnimationFrame(t => { last = t; frame(t); canvas.style.opacity = 1; });
+[1, 2].forEach(k => setTimeout(() => treeFor(k), 900 + k * 800));   // draw the other seasons while the sun is resting at noon
+})();
+
+</script>
+</body>
+</html>

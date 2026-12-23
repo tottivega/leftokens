@@ -4,6 +4,30 @@
 
 > **Status: early.** The idea and the menu are being tested with pilot runs. There is no installer yet. What is here is the design, the pilot rig we test with, and what the pilots produced. Ideas and pull requests are welcome.
 
+## Things it has made
+
+We asked three runs for "something beautiful a stranger would stop for". Each worked alone for one and a half to three and a half hours on about $15 of usage, then a second model reviewed it. Click a picture to open the real thing.
+
+### The last boat home
+
+[![A small fishing town stacked on a rock in the sea at night, its windows lit, paper lanterns rising past a lighthouse under a full moon](docs/showpiece-picture.jpg)](https://tottivega.github.io/leftokens/showcase/picture/)
+
+A fishing town on a rock, living through its days and nights in your browser. Windows light one by one as the boats come in, and each night someone walks down to the pier with a lantern and waits for the last one. Leave it open: the nights differ (snow, paper lanterns, rain, northern lights, fog). Tap a window to switch it, or pull the sky to move the hours. The model built the town with a program, rendered it once per light source, and blends those renders live. Critic: "impressive", with a warning that nobody had yet watched it on real hardware. [Report and review](docs/showcase/picture)
+
+### Sundowning
+
+[![A sunlit wall at dusk: on the left a carer's note in glass letters, on the right the letters' shadows spelling what the woman in her care says](docs/showpiece-poem.jpg)](https://tottivega.github.io/leftokens/showcase/poem/)
+
+A carer's note about a woman with dementia, in glass letters on a sunlit wall: *she may bite · it hurts · she hums · do not say no*. As the sun goes down, each letter's shadow slides away and the same letters settle into what she says: *this is not my house but those are my hands*. Every pair of lines is an exact anagram, so the instructions about her and her own voice are made of the same material. Drag the sun to hold the light. Critic: "impressive"; it recounted all 414 letters, and noted that some lines carry filler. [Report and review](docs/showcase/poem)
+
+### Rosace
+
+[![A glowing stained-glass rose window with thirteen petals, ringed by smaller windows](docs/showpiece-music.jpg)](https://tottivega.github.io/leftokens/showcase/music/)
+
+A stained-glass rose window that is the music you are hearing. The left channel moves a point of light sideways and the right channel moves it up and down, so the sound wave itself draws the glass. The two-minute piece was written so that each chord closes into a window of 4, 5, 7, 11 or 13 petals. Touch it to hear it, or type a name to grow its window. Critic: "solid": the idea is real and the first screen is beautiful, but the model that wrote the music cannot hear, and the windows are sometimes messier in motion than in this picture. [Report and review](docs/showcase/music)
+
+There is also a restored 1999 research program you can run: see [The Restoration](#what-the-pilots-have-produced-so-far) below.
+
 ## How it works
 
 1. **You pick a commission** from the menu below and set an allotment: an amount of usage, or "whatever is left this week".
@@ -61,11 +85,7 @@ Here is what The Restoration left behind: Metacat, a 1999 program from Douglas H
 
 ![Metacat running in a browser: it has just worked through "abc changes to abd; what does xyz change to?" and answered xyd](docs/restoration.png)
 
-And the top of The Second Look's page:
-
-![The Second Look's result: six claims from the 1940s and 50s about the middle-square method, each marked as holding, nearly holding, or off, with the evidence](docs/second-look.png)
-
-The Deep Dive finished too (critic: "solid"). The Proof had not finished when this was written. Any commission whose pilot disappoints gets cut from the menu.
+Two more finished after this table was written. The Deep Dive studied sentences that read as valid Spanish and valid English at once (critic: "solid"). The Proof turned 2,483 "empirical" recurrences from the OEIS into machine-checked Lean theorems (critic: "solid", but its review ran out of budget before its independent checks finished). Any commission whose pilot disappoints gets cut from the menu.
 
 ## Why there is a critic
 
